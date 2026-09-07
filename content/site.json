@@ -1,0 +1,116 @@
+{
+  "profile": {
+    "name": "Zhaoyu Xing",
+    "chineseName": "邢兆雨",
+    "role": "Robert and Sara Lumpkins Postdoctoral Research Associate",
+    "bio": "Postdoctoral Research Associate",
+    "department": "Department of Applied and Computational Mathematics and Statistics",
+    "university": "University of Notre Dame",
+    "location": "South Bend, IN, U.S.",
+    "email": "zxing@nd.edu",
+    "description": "Robert and Sara Lumpkins Postdoctoral Research Associate",
+    "links": {
+      "website": "https://zhaoyuxingstat.github.io",
+      "scholar": "https://scholar.google.com/citations?user=go6euNkAAAAJ&hl=en&authuser=1",
+      "scholarPublications": "https://scholar.google.com/citations?user=go6euNkAAAAJ&hl=en&oi=ao",
+      "github": "https://github.com/ZhaoyuXingStat",
+      "githubFooter": "http://github.com/ZhaoyuXingStat",
+      "orcid": "https://orcid.org/0009-0002-4344-8684",
+      "researchGate": "https://www.researchgate.net/profile/Zhaoyu-Xing",
+      "photography": "https://zhaoyuxingstat.github.io/photography"
+    }
+  },
+  "keywords": "High-Dimensional Statistics, Network Modeling, Statistical Machine Learning, Deep Neural Networks, Tensor Factor Models",
+  "biographyHtml": "I am currently a Robert and Sara Lumpkins Postdoctoral Research Associate at the University of Notre Dame (ND) in the U.S., within the Department of Applied and Computational Mathematics and Statistics. I received my Ph.D. in Statistics from the Gregory and Paula Chow Institute for Studies in Economics, Xiamen University (XMU) in 2025, where I was advised by <a href=\"https://faculty.xmu.edu.cn/wzhong/zh_CN/index/559037/list/index.htm\" target=\"_blank\" rel=\"noreferrer\">Prof. Wei Zhong</a>. During 2023-2024, I was a visiting researcher at the Australian National University (ANU), College of Business and Economics. I completed my academic master's courses in Mathematical Statistics at Xiamen University, the Wang Yanan Institute for Studies in Economics (WISE) and my Bachelor of Science in Statistics at Xiamen University, the School of Economics.",
+  "researchHtml": "My research focuses on <strong>high-dimensional statistics</strong>, <strong>deep neural networks</strong>, <strong>spatial models</strong>, <strong>tensor factor models</strong>, and <strong>statistical network modeling</strong>, particularly developing novel methodologies that bridge statistical theory with practical problems. I am also interested in interdisciplinary research at the intersection of statistics with machine learning, econometrics, and music.",
+  "scholarHtml": "See my <a href=\"https://scholar.google.com/citations?user=go6euNkAAAAJ&amp;hl=en&amp;oi=ao\" target=\"_blank\" rel=\"noreferrer\">Google Scholar</a> for the latest publications.",
+  "publications": [
+    {
+      "id": "networknet",
+      "title": "NetworkNet: A Deep Neural Network Approach for Random Networks with Sparse Nodal Attributes and Complex Nodal Heterogeneity",
+      "citationHtml": "<strong>Xing Z.</strong>, Yu X. (2026+). \"NetworkNet: A Deep Neural Network Approach for Random Networks with Sparse Nodal Attributes and Complex Nodal Heterogeneity\"   <em>arXiv</em>. <a href=\"https://arxiv.org/abs/2604.11673\" target=\"_blank\" rel=\"noreferrer\">Download</a>",
+      "year": "2026+",
+      "kind": "Working Papers",
+      "url": "https://arxiv.org/abs/2604.11673",
+      "featured": true,
+      "visual": {
+        "slug": "networknet-v2",
+        "alt": ""
+      }
+    },
+    {
+      "id": "palms",
+      "title": "PALMS: Parallel Adaptive Lasso with Multi-directional Signals for Latent Network Reconstruction.",
+      "citationHtml": "<strong>Xing Z.</strong>, Zhong W. (2026+). \"PALMS: Parallel Adaptive Lasso with Multi-directional Signals for Latent Network Reconstruction.\" <em>arXiv</em>. <a href=\"https://arxiv.org/pdf/2411.11464\" target=\"_blank\" rel=\"noreferrer\">Download</a>",
+      "year": "2026+",
+      "kind": "Working Papers",
+      "url": "https://arxiv.org/pdf/2411.11464",
+      "featured": true,
+      "visual": {
+        "slug": "palms",
+        "alt": ""
+      }
+    },
+    {
+      "id": "directed-network",
+      "title": "Regularization and Selection in a Directed Network Model with Nodal Homophily and Nodal Effects.",
+      "citationHtml": "<strong>Xing Z.</strong>, Wang Y. X. R., Wood A.T.T., Zou T. (2026+). \"Regularization and Selection in a Directed Network Model with Nodal Homophily and Nodal Effects.\" <em>arXiv</em>. <a href=\"https://arxiv.org/pdf/2504.04622\" target=\"_blank\" rel=\"noreferrer\">Download</a>",
+      "year": "2026+",
+      "kind": "Working Papers",
+      "url": "https://arxiv.org/pdf/2504.04622",
+      "featured": true,
+      "visual": {
+        "slug": "directed-network",
+        "alt": ""
+      }
+    },
+    {
+      "id": "flat",
+      "title": "FLAT: Fused Lasso Regression with Adaptive Minimum Spanning Tree with Applications on Thermohaline Circulation.",
+      "citationHtml": "<strong>Xing Z.</strong>, Che C., Chen Y.,  Zhong W. (2026+). \"FLAT: Fused Lasso Regression with Adaptive Minimum Spanning Tree with Applications on Thermohaline Circulation.\" <em>arXiv</em>. <a href=\"https://arxiv.org/abs/2507.09800\" target=\"_blank\" rel=\"noreferrer\">Download</a>",
+      "year": "2026+",
+      "kind": "Working Papers",
+      "url": "https://arxiv.org/abs/2507.09800",
+      "featured": true,
+      "visual": {
+        "slug": "flat",
+        "alt": ""
+      }
+    },
+    {
+      "id": "calms",
+      "title": "CALMS: Constrained Adaptive Lasso with Multi-directional Signals for latent network reconstruction.",
+      "citationHtml": "<strong>Xing, Z.</strong>, Tan, H., Zhong, W., &amp; Shi, L. (2025). CALMS: Constrained Adaptive Lasso with Multi-directional Signals for latent network reconstruction. <em>Neurocomputing</em>, 630, 129545. <a href=\"https://www.sciencedirect.com/science/article/abs/pii/S0925231225002176\" target=\"_blank\" rel=\"noreferrer\">Download</a>",
+      "year": "2025",
+      "kind": "Publications",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0925231225002176",
+      "featured": false,
+      "visual": null
+    },
+    {
+      "id": "golfs",
+      "title": "GOLFS: Feature selection via combining both global and local information for high dimensional clustering.",
+      "citationHtml": "<strong>Xing, Z.</strong>, Wan, Y., Wen, J., &amp; Zhong, W. (2024). GOLFS: Feature selection via combining both global and local information for high dimensional clustering. <em>Computational Statistics</em>, 39(5), 2651-2675. <a href=\"https://link.springer.com/article/10.1007/s00180-023-01393-x\" target=\"_blank\" rel=\"noreferrer\">Download</a>",
+      "year": "2024",
+      "kind": "Publications",
+      "url": "https://link.springer.com/article/10.1007/s00180-023-01393-x",
+      "featured": false,
+      "visual": null
+    }
+  ],
+  "teaching": [
+    "<strong>08/2026 - 12/2026</strong>: Probability and Statistics for AI (ND)",
+    "<strong>01/2026 - 05/2026</strong>: Statistics in Life Sciences (ND)",
+    "<strong>09/2025 - 12/2025</strong>: High-dimensional Statistics (ND)",
+    "<strong>09/2024 - 12/2024</strong>: Regression Modelling (ANU)",
+    "<strong>09/2024 - 12/2024</strong>: Regression Modelling for Actuarial Studies (ANU)",
+    "<strong>03/2024 - 07/2024</strong>: Statistical Learning (ANU)"
+  ],
+  "talks": [
+    "Notre Dame, U.S.A., 2026 - AI Foundations Symposium",
+    "Canberra, Australia, 2024 - CBE Statistics Seminar",
+    "Canberra, Australia, 2023 - Summer Research Camp",
+    "Kunming, China, 2023 - The Chinese Association for Applied Statistics",
+    "Beijing, China, 2023 - The Joint Conference on Statistics and Data Science in China"
+  ]
+}

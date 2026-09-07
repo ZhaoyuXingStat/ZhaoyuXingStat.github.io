@@ -1,0 +1,107 @@
+.nav-links[hidden] {
+  display: none !important;
+}
+
+.nav-links a[aria-current="location"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface-solid) 72%, transparent);
+}
+
+.reveal:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+.gallery-card:focus-visible .gallery-card-caption {
+  transform: translateY(0);
+}
+
+.screen-reader-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.gallery-status .button {
+  margin-left: 16px;
+}
+
+.gallery-page .gallery-hero h1 {
+  font-size: clamp(2.6rem, 6.7vw, 6.1rem);
+  overflow-wrap: anywhere;
+}
+
+.lightbox figure {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Source elements must not create empty grid rows above the photograph. */
+.lightbox figure > picture {
+  display: block;
+  position: relative;
+}
+
+.lightbox figure > picture > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: center !important;
+}
+
+.lightbox button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lightbox figcaption {
+  gap: 12px;
+}
+
+.lightbox figcaption > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lightbox figcaption small {
+  white-space: nowrap;
+}
+
+.lightbox-original {
+  display: inline-block;
+  padding-block: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 620px) {
+  .gallery-status {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .gallery-status .button {
+    margin-left: 0;
+  }
+  .lightbox.lightbox {
+    padding: max(64px, env(safe-area-inset-top)) 10px max(76px, env(safe-area-inset-bottom));
+  }
+  .lightbox.lightbox figure {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+  .lightbox.lightbox figcaption {
+    padding-inline: 8px;
+  }
+  .lightbox.lightbox .lightbox-step {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: none !important;
+  }
+}

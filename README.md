@@ -1,96 +1,54 @@
-# Academic Pages
-**Academic Pages is a GitHub Pages template for personal and professional portfolio-oriented websites.**
+# Zhaoyu Xing · 个人主页项目
 
-![Academic Pages template example](images/homepage.png "Academic Pages template example")
+这是用于 `https://zhaoyuxingstat.github.io/` 的可编辑源码项目，采用 React、TypeScript 和 Vite，构建后为 GitHub Pages 可发布的静态网站。主页面位于 `/`，摄影页面位于 `/photography/`。
 
-# Getting Started
+**第一次发布请直接阅读：[GitHub Pages 完整中文发布教程](docs/GITHUB_PAGES_发布教程.md)。** 教程包含旧网站备份、GitHub Desktop 图形界面操作、上传、故障排查、回滚以及静态成品包备用路线。
 
-1. Register a GitHub account if you don't have one and confirm your e-mail (required!)
-1. Click the "Use this template" button in the top right.
-1. On the "New repository" page, enter your public repository name as "[your GitHub username].github.io", which will also be your website's URL.
-1. Set site-wide configuration and add your content.
-1. Upload any files (like PDFs, .zip files, etc.) to the `files/` directory. They will appear at https://[your GitHub username].github.io/files/example.pdf.
-1. Check status by going to the repository settings, in the "GitHub pages" section
-1. (Optional) Use the Jupyter notebooks or python scripts in the `markdown_generator` folder to generate markdown files for publications and talks from a TSV file.
+## 交付和内容维护
 
-See more info at https://academicpages.github.io/
+- 本目录是源码包；将本目录里面的文件放入现有 `ZhaoyuXingStat.github.io` 仓库的根目录。保留克隆仓库已有的 `.git`，包含本项目的 `.github` 和 `.gitignore`，不要再套一层同名文件夹。
+- 与源码包同时交付的 `static-site.zip` 是已经构建的网页文件，按教程中的备用路线使用；不要把它提交到源码仓库根目录。
+- 学术文本和超链接维护入口是 [`content/site.json`](content/site.json)，`src/data/site.ts` 加载这份数据。本次迁移冻结旧网站文字及链接；审核结论和保留事项见 [`CONTENT_REVIEW.md`](CONTENT_REVIEW.md)，旧源文件归档位于 [`content/legacy/`](content/legacy/)。后续主动更新学术内容时，需要核对来源并同步经本人确认的内容基线，保留旧归档，不要删除校验来跳过差异。
+- [`content/research/`](content/research/) 存放研究主题装饰图。概念图不是论文中的结果图，不作为研究发现的证据。
+- [`content/photos/originals/`](content/photos/originals/) 存放摄影源图，[`content/photos.json`](content/photos.json) 存放标题、说明和排序等信息。
+- [`content/profile/`](content/profile/) 存放头像；[`public/`](public/) 中的其他静态文件会直接进入发布结果。
 
-## Running locally
+## 在电脑上预览
 
-When you are initially working on your website, it is very useful to be able to preview the changes locally before pushing them to GitHub. To work locally you will need to:
-
-1. Clone the repository and made updates as detailed above.
-
-### Using a different IDE
-1. Make sure you have ruby-dev, bundler, and nodejs installed
-    
-    On most Linux distribution and [Windows Subsystem Linux](https://learn.microsoft.com/en-us/windows/wsl/about) the command is:
-    ```bash
-    sudo apt install ruby-dev ruby-bundler nodejs
-    ```
-    If you see error `Unable to locate package ruby-bundler`, `Unable to locate package nodejs `, run the following:
-    ```bash
-    sudo apt update && sudo apt upgrade -y
-    ```
-    then try run `sudo apt install ruby-dev ruby-bundler nodejs` again.
-
-    On MacOS the commands are:
-    ```bash
-    brew install ruby
-    brew install node
-    gem install bundler
-    ```
-1. Run `bundle install` to install ruby dependencies. If you get errors, delete Gemfile.lock and try again.
-
-    If you see file permission error like `Fetching bundler-2.6.3.gem ERROR:  While executing gem (Gem::FilePermissionError) You don't have write permissions for the /var/lib/gems/3.2.0 directory.` or `Bundler::PermissionError: There was an error while trying to write to /usr/local/bin.`
-    Install Gems Locally (Recommended):
-    ```bash
-    bundle config set --local path 'vendor/bundle'
-    ```
-    then try run `bundle install` again. If succeeded, you should see a folder called `vendor` and `.bundle`.
-
-1. Run `jekyll serve -l -H localhost` to generate the HTML and serve it from `localhost:4000` the local server will automatically rebuild and refresh the pages on change.
-    You may also try `bundle exec jekyll serve -l -H localhost` to ensure jekyll to use specific dependencies on your own local machine.
-
-If you are running on Linux it may be necessary to install some additional dependencies prior to being able to run locally: `sudo apt install build-essential gcc make`
-
-## Using Docker
-
-Working from a different OS, or just want to avoid installing dependencies? You can use the provided `Dockerfile` to build a container that will run the site for you if you have [Docker](https://www.docker.com/) installed.
-
-You can build and execute the container by running the following command in the repository:
+安装 Node.js 22 的最新维护版本（至少 22.12）。在本目录打开终端，依次执行：
 
 ```bash
-chmod -R 777 .
-docker compose up
+npm ci
+npm run dev
 ```
 
-You should now be able to access the website from `localhost:4000`.
+在浏览器打开终端显示的本地网址。停止服务按 `Control + C`。不要通过双击 `index.html` 预览源码。
 
-### Using the DevContainer in VS Code
+发布前查看构建结果：
 
-If you are using [Visual Studio Code](https://code.visualstudio.com/) you can use the [Dev Container](https://code.visualstudio.com/docs/devcontainers/containers) that comes with this Repository. Normally VS Code detects that a development coontainer configuration is available and asks you if you want to use the container. If this doesn't happen you can manually start the container by **F1->DevContainer: Reopen in Container**. This restarts your VS Code in the container and automatically hosts your academic page locally on http://localhost:4000. All changes will be updated live to that page after a few seconds.
+```bash
+npm run build
+npm run preview
+```
 
-# Maintenance
+`npm run build` 自动生成图片衍生文件、运行 `content:check` 核对冻结的旧站内容、执行 TypeScript 检查、构建到 `dist/` 并执行构建校验。构建成功不等于每个外部网站都可访问，外链保留事项见内容审核记录。
 
-Bug reports and feature requests to the template should be [submitted via GitHub](https://github.com/academicpages/academicpages.github.io/issues/new/choose). For questions concerning how to style the template, please feel free to start a [new discussion on GitHub](https://github.com/academicpages/academicpages.github.io/discussions).
+## 自动发布
 
-This repository was forked (then detached) by [Stuart Geiger](https://github.com/staeiou) from the [Minimal Mistakes Jekyll Theme](https://mmistakes.github.io/minimal-mistakes/), which is © 2016 Michael Rose and released under the MIT License (see LICENSE.md). It is currently being maintained by [Robert Zupko](https://github.com/rjzupkoii) and additional maintainers would be welcomed.
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) 使用 Node.js 22 执行 `npm ci` 与 `npm run build`，上传 `dist/`，再部署到 GitHub Pages。它监听 `main` 和 `master`，只允许其中的仓库默认分支实际部署，也支持在 Actions 页面手动启动。
 
-## Bugfixes and enhancements
+仓库的 **Settings → Pages → Source** 必须设为 **GitHub Actions**。已有 workflow，无须另建 Jekyll 或 Static HTML 模板。项目 `base: '/'` 及站内路径对应当前账号的根站点；不要直接改成普通项目仓库名后发布到子路径。
 
-If you have bugfixes and enhancements that you would like to submit as a pull request, you will need to [fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) this repository as opposed to using it as a template. This will also allow you to [synchronize your copy](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork) of template to your fork as well.
+提交 `package-lock.json`、`content/`、`scripts/` 和全部源码。`.gitignore` 已排除 `node_modules/`、`dist/`、`public/generated/`、`public/photography/assets/images/`、`public/images/profile.jpg`、`artifacts/`。图片产物会在构建时重新生成，包括保留旧图片 URL 所需的 JPEG 副本。
 
-Unfortunately, one logistical issue with a template theme like Academic Pages that makes it a little tricky to get bug fixes and updates to the core theme. If you use this template and customize it, you will probably get merge conflicts if you attempt to synchronize. If you want to save your various .yml configuration files and markdown files, you can delete the repository and fork it again. Or you can manually patch.
+## 添加一张摄影作品
 
----
-<div align="center">
-    
-![pages-build-deployment](https://github.com/academicpages/academicpages.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)
-[![GitHub contributors](https://img.shields.io/github/contributors/academicpages/academicpages.github.io.svg)](https://github.com/academicpages/academicpages.github.io/graphs/contributors)
-[![GitHub release](https://img.shields.io/github/v/release/academicpages/academicpages.github.io)](https://github.com/academicpages/academicpages.github.io/releases/latest)
-[![GitHub license](https://img.shields.io/github/license/academicpages/academicpages.github.io?color=blue)](https://github.com/academicpages/academicpages.github.io/blob/master/LICENSE)
+本次审核版冻结旧站的 35 条摄影记录，新增或修改会触发内容校验。后续请提供准备公开的新图片、确认后的标题与说明；由维护者处理源图、完整链接与元数据，并同步新增内容的校验基线，同时保留旧站归档。仅拖入图片不会完成发布所需的内容更新。
 
-[![GitHub stars](https://img.shields.io/github/stars/academicpages/academicpages.github.io)](https://github.com/academicpages/academicpages.github.io)
-[![GitHub forks](https://img.shields.io/github/forks/academicpages/academicpages.github.io)](https://github.com/academicpages/academicpages.github.io/fork)
-</div>
+维护脚本 `npm run photo:add -- "/absolute/path/to/new-photo.jpg"` 可处理方向、去除 EXIF/XMP/IPTC 等嵌入元数据并导入源图；它只负责图像导入，不能代替上述内容核对。确认新基线后再运行 `npm run build` 和 `npm run preview`。
+
+构建自动生成不同尺寸的 WebP/AVIF 及兼容旧 URL 的图片，不要手工编辑生成目录。公开源码仓库中的源图文件本身也会公开，应只加入准备公开的作品。
+
+## 出现问题
+
+先按 [中文教程中的排查表](docs/GITHUB_PAGES_发布教程.md) 找到失败步骤。需要协助时提供失败步骤的报错文字、仓库地址和出问题的网页地址；不需要提供密码、验证码或 token。

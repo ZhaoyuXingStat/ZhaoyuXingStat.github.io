@@ -1,0 +1,11 @@
+{
+  "name": "Zhaoyu Xing — Academic Portfolio",
+  "short_name": "Zhaoyu Xing",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f0e9",
+  "theme_color": "#0b3440",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

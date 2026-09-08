@@ -6,10 +6,9 @@
     "institution": "University of Notre Dame",
     "code": "",
     "role": "Lecturer",
-    "level": "",
-    "description": "",
+    "level": "Undergraduate",
+    "description": "Probabilistic Foundations of Machine Learning · Concentration Inequalities · Optimization · Bayesian Inference · Regression Analysis · Generative Models",
     "url": "",
-    "instructor": "",
     "kind": "Course"
   },
   {
@@ -19,10 +18,9 @@
     "institution": "University of Notre Dame",
     "code": "",
     "role": "Lecturer",
-    "level": "",
-    "description": "",
+    "level": "Undergraduate",
+    "description": "Experimental Design · Survival Analysis · Longitudinal & Mixed-Effects Models · Multiple Testing & FDR Control",
     "url": "",
-    "instructor": "",
     "kind": "Course"
   },
   {
@@ -32,10 +30,9 @@
     "institution": "University of Notre Dame",
     "code": "",
     "role": "Lecturer",
-    "level": "",
-    "description": "",
+    "level": "Graduate",
+    "description": "Regression Model, Sparsity & Regularization · Post-Selection Inference · Non-asymptotic Analysis, Machine Learning Models",
     "url": "",
-    "instructor": "",
     "kind": "Course"
   },
   {
@@ -44,11 +41,10 @@
     "term": "09/2024 - 12/2024",
     "institution": "Australian National University",
     "code": "",
-    "role": "Tutor",
+    "role": "Teaching Assistant",
     "level": "Graduate",
-    "description": "",
+    "description": "Linear & Generalized Linear Models · Statistical Computing in R · Inference for Regression · Applied Data Modelling",
     "url": "",
-    "instructor": "Dr. Chen Tang",
     "kind": "Course"
   },
   {
@@ -57,11 +53,10 @@
     "term": "09/2024 - 12/2024",
     "institution": "Australian National University",
     "code": "",
-    "role": "Tutor",
+    "role": "Teaching Assistant",
     "level": "Graduate",
-    "description": "",
+    "description": "Actuarial Regression Methods · GLMs for Risk Modelling · Insurance Pricing Analytics · Predictive Modelling in R",
     "url": "",
-    "instructor": "Abhinav Mehta",
     "kind": "Course"
   },
   {
@@ -70,11 +65,10 @@
     "term": "03/2024 - 07/2024",
     "institution": "Australian National University",
     "code": "",
-    "role": "Tutor",
+    "role": "Teaching Assistant",
     "level": "Graduate",
-    "description": "",
+    "description": "Supervised & Unsupervised Learning · Cross-Validation & Model Selection · Tree Ensembles & Boosting · Kernel Methods · Dimension Reduction",
     "url": "",
-    "instructor": "",
     "kind": "Course"
   },
   {
@@ -83,11 +77,10 @@
     "term": "03/2022 - 07/2022",
     "institution": "Xiamen University, School of Economics",
     "code": "",
-    "role": "Teaching Assistant",
+    "role": "Tutor",
     "level": "Graduate",
-    "description": "",
+    "description": "Scholarly Writing · Research Argumentation · Manuscript Structure & Style · Peer Review & Revision · Academic Communication · Publication Practice",
     "url": "",
-    "instructor": "Dr. Linlin Niu",
     "kind": "Course"
   },
   {
@@ -96,11 +89,10 @@
     "term": "03/2022 - 07/2022",
     "institution": "Xiamen University, School of Economics",
     "code": "",
-    "role": "Teaching Assistant",
+    "role": "Tutor",
     "level": "Graduate",
-    "description": "",
+    "description": "Exploratory Data Analysis · Hypothesis Testing · Regression & ANOVA · Data Visualization · Empirical Research Methods",
     "url": "",
-    "instructor": "Dr. Wei Zhong",
     "kind": "Course"
   },
   {
@@ -109,37 +101,10 @@
     "term": "03/2021 - 07/2021",
     "institution": "Xiamen University, School of Economics",
     "code": "",
-    "role": "Teaching Assistant",
+    "role": "Tutor",
     "level": "Undergraduate",
-    "description": "",
+    "description": "Probability theory · Estimation · Inference · Hypothesis testing",
     "url": "",
-    "instructor": "Dr. Wei Zhong",
     "kind": "Course"
-  },
-  {
-    "id": "2024-datafest",
-    "title": "American Statistical Association Datafest",
-    "term": "04/2024",
-    "institution": "Australian National University, College of Business and Economics",
-    "code": "",
-    "role": "Competition Mentor and Assistant",
-    "level": "",
-    "description": "",
-    "url": "",
-    "instructor": "",
-    "kind": "Competition"
-  },
-  {
-    "id": "2018-econometrics-textbook",
-    "title": "Foundations of Modern Econometrics",
-    "term": "2018 - 2019",
-    "institution": "Xiamen University, School of Economics",
-    "code": "",
-    "role": "Teaching Assistant",
-    "level": "",
-    "description": "Assisted in revising and editing the textbook Foundations of Modern Econometrics.",
-    "url": "",
-    "instructor": "Dr. Yongmiao Hong",
-    "kind": "Textbook"
   }
 ]

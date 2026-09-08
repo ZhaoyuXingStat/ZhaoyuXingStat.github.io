@@ -1,3 +1,5 @@
+> 历史来源：以下记录的是 V2 已有配图。V3 沿用论文区图片，CALMS 使用论文原图；当前显示方式见 V3 内容审核报告。
+
 # GOLFS 配图
 
 源图 `content/research/golfs-morandi.png`，依据 [Springer 官方摘要](https://link.springer.com/article/10.1007/s00180-023-01393-x) 中的局部流形几何、全局自表示与特征筛选机制生成。没有声称复现原文配图，没有使用实证数据。

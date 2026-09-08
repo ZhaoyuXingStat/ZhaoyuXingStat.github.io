@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { profile } from '../data/site';
 import { Icon } from './Icons';
 import { palettes, usePalette } from '../hooks/usePalette';
-const items = [['About', '#about'], ['Research', '#research'], ['Publications', '#publications'], ['Teaching', '#teaching'], ['Talks', '#talks']];
+const items = [['About', '#about'], ['Research', '#research'], ['Publications', '#publications'], ['Teaching', '#teaching'], ['Talks', '#talks'], ['Photograph', '#photograph']];
 export function Navigation({ theme, onThemeToggle }: { theme: 'light' | 'dark'; onThemeToggle: () => void }) {
   const [open, setOpen] = useState(false); const [current, setCurrent] = useState('#about');
   const nav = useRef<HTMLElement>(null); const toggle = useRef<HTMLButtonElement>(null);

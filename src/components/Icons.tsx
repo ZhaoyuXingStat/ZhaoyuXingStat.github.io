@@ -2,6 +2,7 @@ import type { SVGProps } from 'react';
 
 export type IconName =
   | 'arrow'
+  | 'briefcase'
   | 'camera'
   | 'close'
   | 'download'
@@ -15,6 +16,7 @@ export type IconName =
 
 const paths: Record<IconName, JSX.Element> = {
   arrow: <><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></>,
+  briefcase: <><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12a20 20 0 0 0 18 0M10 13h4"/></>,
   camera: <><path d="M14.5 4 16 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l1.5-3z"/><circle cx="12" cy="13" r="4"/></>,
   close: <><path d="m6 6 12 12"/><path d="M18 6 6 18"/></>,
   download: <><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></>,

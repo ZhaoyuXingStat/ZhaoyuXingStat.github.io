@@ -12,7 +12,8 @@
       "network-modeling"
     ],
     "cover": "networknet-morandi",
-    "abstract": "NetworkNet models count-valued directed networks through sender expansiveness and receiver popularity functions of nodal attributes. Two neural networks with skip connections and hierarchical sparsity constraints estimate these functions and select influential attributes."
+    "abstract": "Heterogeneous network data with rich nodal information become increasingly prevalent across multidisciplinary research, yet accurately modeling complex nodal heterogeneity and simultaneously selecting influential nodal attributes remains an open challenge. This problem is central to many applications in economics and sociology, when both nodal heterogeneity and high-dimensional individual characteristics highly affect network formation. We propose a statistically grounded, unified deep neural network approach for modeling nodal heterogeneity in random networks with high-dimensional nodal attributes, namely ``NetworkNet''. A key innovation of NetworkNet lies in a tailored neural architecture that explicitly parameterizes attribute-driven heterogeneity, and at the same time, embeds a scalable attribute selection mechanism. NetworkNet consistently estimates two types of latent heterogeneity functions, i.e., nodal expansiveness and popularity, while simultaneously performing data-driven attribute selection to extract influential nodal attributes. By unifying classical statistical network modeling with deep learning, NetworkNet delivers the expressive power of DNNs with methodological interpretability, algorithmic scalability, and statistical rigor with a non-asymptotic approximation error bound. Empirically, simulations demonstrate strong performance in both heterogeneity estimation and high-dimensional attribute selection. We further apply NetworkNet to a large-scale author-citation network among statisticians, revealing new insights into the dynamic evolution of research fields and scholarly impact.",
+    "coverAlt": ""
   },
   {
     "id": "palms",
@@ -27,7 +28,8 @@
       "network-reconstruction"
     ],
     "cover": "palms-morandi",
-    "abstract": "PALMS reconstructs latent network structure from observed nodal dynamics through parallel estimation on node partitions. Adaptive multidirectional regularization and aggregation across repeated partitions support the reconstruction."
+    "abstract": "Reconstructing large-scale latent networks from observed dynamics is crucial for understanding complex systems. However, the existing methods based on compressive sensing are often rendered infeasible in practice by prohibitive computational and memory costs. To address this challenge, we introduce a new distributed computing framework for efficient large-scale network reconstruction with parallel computing, namely PALMS (Parallel Adaptive Lasso with Multi-directional Signals). The core idea of PALMS is to decompose the complex global problem by partitioning network nodes, enabling the parallel estimation of sub-networks across multiple computing units. This strategy substantially reduces the computational complexity and storage requirements of classic methods. By using the adaptive multi-directional regularization on each computing unit, we also establish the consistency of PALMS estimator theoretically. Extensive simulation studies and empirical analyses on several large-scale real-world networks validate the computational efficiency and robust reconstruction accuracy of our approach.",
+    "coverAlt": ""
   },
   {
     "id": "directed-network",
@@ -42,7 +44,8 @@
       "network-modeling"
     ],
     "cover": "directed-network-morandi",
-    "abstract": "The model distinguishes reciprocity, nodal homophily, and sender and receiver effects in directed dyads. Adaptive Lasso regularization and a network information criterion are used for parameter selection."
+    "abstract": "This article introduces a regularization and selection methods for directed networks with nodal homophily and nodal effects. The proposed approach not only preserves the statistical efficiency of the resulting estimator, but also ensures that the selection of nodal homophily and nodal effects is scalable with large-scale network data and multiple nodal features. In particular, we propose a directed random network model with nodal homophily and nodal effects, which includes the nodal features in the probability density of random networks. Subsequently, we propose a regularized maximum likelihood estimator with an adaptive LASSO-type regularizer. We demonstrate that the regularized estimator exhibits the consistency and possesses the oracle properties. In addition, we propose a network Bayesian information criterion which ensures the selection consistency while tuning the model. Simulation experiments are conducted to demonstrate the excellent numerical performance. An online friendship network among musicians with nodal musical preference is used to illustrate the usefulness of the proposed new network model in network-related empirical analysis.",
+    "coverAlt": ""
   },
   {
     "id": "flat",
@@ -57,7 +60,8 @@
       "spatial"
     ],
     "cover": "flat-morandi",
-    "abstract": "FLAT combines an adaptive minimum spanning tree, fused regularization, and an L1 penalty to estimate spatially varying regression coefficients. Its ocean application studies changes and boundaries in Atlantic temperature–salinity relationships."
+    "abstract": "This article introduces a new methodology model both discrete and continuous spatial heterogeneity simultaneously with an application in detection of hyper-plain in thermohaline circulation. To enable the data-driven detection of spatial boundaries with heterogeneity, we constructs an adaptive minimum spanning tree guided by both spatial proximity and coefficient dissimilarity, and combines both a spatial fused regularization and LASSO-type regularization to estimate the spatial coefficients under the framework of spatial regression. Numerical simulations demonstrate the effectiveness of proposed method in both estimation and heterogeneity detection. The usefulness of the approach is further illustrated via an analysis of oceanic data that provides new empirical finds about Atlantic with detected surfaces in temperature-salinity relationship.",
+    "coverAlt": ""
   },
   {
     "id": "calms",
@@ -71,8 +75,9 @@
     "topicIds": [
       "network-reconstruction"
     ],
-    "cover": "",
-    "abstract": "CALMS reconstructs latent networks from observed nodal data using adaptive multidirectional penalties. Additional constraints keep estimates within the parameter space of the reconstruction problem."
+    "cover": "calms-penalties",
+    "abstract": "The ubiquity of networks in the real world significantly influences dynamic behaviors, with empirical analysis often relying on known network structures to identify network effects. However, inferring latent network structures based solely on observed data remains a challenging inverse problem. To this end, we introduce a new method, Adaptive Lasso with Multi-directional Signals (ALMS), which transforms the network reconstruction problem into a high-dimensional estimation optimization process. ALMS shrinks the coefficients effectively to different directions by adaptive multi-directional penalties, which is able to reduce the estimation bias. Furthermore, we propose a constrained modification, Constrained Adaptive Lasso with Multi-directional Signals (CALMS) to improve both the accuracy and the interpretability of the estimated results. Theoretically, the oracle properties of both the ALMS estimator and the CALMS estimator are established. We demonstrate the excellent finite sample performances of both ALMS and CALMS via comprehensive simulation studies and empirical analysis involving the evolutionary ultimatum game, synchronization model and real experimental data.",
+    "coverAlt": "Comparison of Lasso, Signal Lasso, and ALMS penalties, Figure 2 from the CALMS paper."
   },
   {
     "id": "golfs",
@@ -87,6 +92,7 @@
       "high-dimensional"
     ],
     "cover": "golfs-morandi",
-    "abstract": "GOLFS selects features for high-dimensional clustering without observed cluster labels. It combines local geometric information from manifold learning with global sample relationships represented through regularized self-representation."
+    "abstract": "It is important to identify the discriminative features for high dimensional clustering. However, due to the lack of cluster labels, the regularization methods developed for supervised feature selection can not be directly applied. To learn the pseudo labels and select the discriminative features simultaneously, we propose a new unsupervised feature selection method, named GlObal and Local information combined Feature Selection (GOLFS), for high dimensional clustering problems. The GOLFS algorithm combines both local geometric structure via manifold learning and global correlation structure of samples via regularized self-representation to select the discriminative features. The combination improves the accuracy of both feature selection and clustering by exploiting more comprehensive information. In addition, an iterative algorithm is proposed to solve the optimization problem and the convergency is proved. Simulations and two real data applications demonstrate the excellent finite-sample performance of GOLFS on both feature selection and clustering.",
+    "coverAlt": ""
   }
 ]

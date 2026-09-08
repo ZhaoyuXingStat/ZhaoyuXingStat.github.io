@@ -145,6 +145,7 @@ export async function validateContent({ root = defaultRoot } = {}) {
   for (const area of research.areas) {
     const label = `research area "${area.id}"`;
     string(area.title, `${label}.title`, true); string(area.summary, `${label}.summary`);
+    for (const match of area.summary.matchAll(/\{cite:([a-z0-9-]+)\}/g)) assert.ok(publicationIds.has(match[1]), `${label} cites missing publication "${match[1]}"`);
     strings(area.topics, `${label}.topics`);
     strings(area.publicationIds, `${label}.publicationIds`); cover(area.cover, `${label}.cover`);
     for (const id of area.publicationIds) {
@@ -157,7 +158,7 @@ export async function validateContent({ root = defaultRoot } = {}) {
     const label = `teaching "${course.id}"`;
     string(course.title, `${label}.title`, true); string(course.kind, `${label}.kind`, true);
     assert.ok(['Course', 'Competition', 'Textbook'].includes(course.kind), `${label}.kind must be Course, Competition, or Textbook`);
-    for (const field of ['term', 'institution', 'code', 'role', 'level', 'description', 'instructor']) string(course[field], `${label}.${field}`);
+    for (const field of ['term', 'institution', 'code', 'role', 'level', 'description']) string(course[field], `${label}.${field}`);
     link(course.url, `${label}.url`);
   }
   for (const talk of talks) {
@@ -197,6 +198,10 @@ export async function validateContent({ root = defaultRoot } = {}) {
     }
     photoEntries.push(entry);
   }
+  const photography = await readJson(path.join(content, 'photography.json'));
+  strings(photography.featuredIds, 'photography.featuredIds');
+  assert.ok(photography.featuredIds.length <= 6, 'Choose at most six homepage photographs');
+  for (const id of photography.featuredIds) assert.ok(photoIds.has(id), `Homepage photograph "${id}" does not exist; update content/photography.json when removing a featured photo`);
   photoEntries.sort(comparePhotos);
   return { root, profile, publications, research, teaching, talks, covers: [...covers], links, photoEntries };
 }

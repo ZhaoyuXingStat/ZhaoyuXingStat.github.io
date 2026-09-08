@@ -4,10 +4,9 @@ export type Photo = {
   title: string;
   caption: string;
   alt: string;
+  date: string;
   year: string;
-  featured: boolean;
-  order: number;
-  focalPoint: string;
+  sequence: number;
   width: number;
   height: number;
   sources: {
@@ -18,6 +17,10 @@ export type Photo = {
 
 export async function loadPhotos(signal?: AbortSignal): Promise<Photo[]> {
   const response = await fetch('/generated/photos/manifest.json', { signal });
-  if (!response.ok) throw new Error(`Unable to load photography manifest (${response.status})`);
-  return response.json() as Promise<Photo[]>;
+  if (!response.ok) throw new Error(`Unable to load photographs (${response.status})`);
+  const photos: unknown = await response.json();
+  if (!Array.isArray(photos) || photos.some((photo) => !photo || typeof photo.id !== 'string' || typeof photo.title !== 'string' || !photo.sources?.webp || !photo.sources?.avif)) {
+    throw new Error('The photograph list is invalid.');
+  }
+  return photos as Photo[];
 }

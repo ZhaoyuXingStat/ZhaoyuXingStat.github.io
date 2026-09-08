@@ -1,0 +1,55 @@
+{
+  "areas": [
+    {
+      "id": "network-modeling",
+      "title": "Statistical Network Modeling",
+      "topics": [
+        "Statistical Network Modeling",
+        "Hypernetwork"
+      ],
+      "summary": "Models for network formation with heterogeneous nodes, sparse attributes, and nodal effects.",
+      "publicationIds": [
+        "networknet",
+        "directed-network"
+      ],
+      "cover": "networknet-morandi"
+    },
+    {
+      "id": "network-reconstruction",
+      "title": "Network Reconstruction",
+      "topics": [
+        "Network Reconstruction"
+      ],
+      "summary": "Recovering latent network structure from observed signals through regularization and scalable estimation.",
+      "publicationIds": [
+        "palms",
+        "calms"
+      ],
+      "cover": "palms-morandi"
+    },
+    {
+      "id": "spatial",
+      "title": "Spatial Data Analysis",
+      "topics": [
+        "Spatial Data Analysis"
+      ],
+      "summary": "Spatially varying regression with adaptive regularization and locally varying coefficient structures.",
+      "publicationIds": [
+        "flat"
+      ],
+      "cover": "flat-morandi"
+    },
+    {
+      "id": "high-dimensional",
+      "title": "High-dimensional Statistics",
+      "topics": [
+        "High-dimensional Statistics"
+      ],
+      "summary": "Feature selection combining global and local information for high-dimensional clustering.",
+      "publicationIds": [
+        "golfs"
+      ],
+      "cover": "golfs-morandi"
+    }
+  ]
+}

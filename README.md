@@ -1,28 +1,40 @@
-# Zhaoyu Xing · 个人主页项目
+# Zhaoyu Xing · 个人主页 V2
 
-这是用于 `https://zhaoyuxingstat.github.io/` 的可编辑源码项目，采用 React、TypeScript 和 Vite，构建后为 GitHub Pages 可发布的静态网站。主页面位于 `/`，摄影页面位于 `/photography/`。
+用于现有 `https://zhaoyuxingstat.github.io/` 的可编辑网站项目。学术主页在 `/`，摄影页面在 `/photography/`；通过 GitHub Actions 构建并发布到 GitHub Pages。
 
-**第一次发布请直接阅读：[GitHub Pages 完整中文发布教程](docs/GITHUB_PAGES_发布教程.md)。** 教程包含旧网站备份、GitHub Desktop 图形界面操作、上传、故障排查、回滚以及静态成品包备用路线。
+**你已经发布过上一版，请从 [更新已上线网站](docs/更新已上线网站.md) 开始，继续使用现有仓库，不用重新创建。** 日常操作见 [内容维护手册](docs/内容维护手册.md) 和 [摄影维护](docs/摄影维护.md)。
 
-## 交付和内容维护
+本次核对现有主页仓库默认分支为 **`master`**。旧的独立摄影站仍在发布 `/photography/`；更新教程包含将该网址切换到 V2 图库的完整步骤，并保留独立摄影仓库文件。
 
-- 本目录是源码包；将本目录里面的文件放入现有 `ZhaoyuXingStat.github.io` 仓库的根目录。保留克隆仓库已有的 `.git`，包含本项目的 `.github` 和 `.gitignore`，不要再套一层同名文件夹。
-- 与源码包同时交付的 `static-site.zip` 是已经构建的网页文件，按教程中的备用路线使用；不要把它提交到源码仓库根目录。
-- 学术文本和超链接维护入口是 [`content/site.json`](content/site.json)，`src/data/site.ts` 加载这份数据。本次迁移冻结旧网站文字及链接；审核结论和保留事项见 [`CONTENT_REVIEW.md`](CONTENT_REVIEW.md)，旧源文件归档位于 [`content/legacy/`](content/legacy/)。后续主动更新学术内容时，需要核对来源并同步经本人确认的内容基线，保留旧归档，不要删除校验来跳过差异。
-- [`content/research/`](content/research/) 存放研究主题装饰图。概念图不是论文中的结果图，不作为研究发现的证据。
-- [`content/photos/originals/`](content/photos/originals/) 存放摄影源图，[`content/photos.json`](content/photos.json) 存放标题、说明和排序等信息。
-- [`content/profile/`](content/profile/) 存放头像；[`public/`](public/) 中的其他静态文件会直接进入发布结果。
+## 平时只需要维护这些内容
 
-## 在电脑上预览
+| 要改什么 | 改哪里 |
+| --- | --- |
+| 个人介绍、职位、邮箱和链接 | [`content/profile.json`](content/profile.json) |
+| 研究分组和关联论文 | [`content/research.json`](content/research.json) |
+| 全部论文、预印本、作者、年份和链接 | [`content/publications.json`](content/publications.json) |
+| 课程、竞赛指导和教材助教经历 | [`content/teaching.json`](content/teaching.json) |
+| 学术报告 | [`content/talks.json`](content/talks.json) |
+| 摄影作品 | [`content/photos/`](content/photos/) 中一张命名好的图片 |
+| 头像 | [`content/profile/zhaoyu-xing.jpg`](content/profile/zhaoyu-xing.jpg) |
+| 研究装饰图（PNG） | [`content/research/`](content/research/) |
 
-安装 Node.js 22 的最新维护版本（至少 22.12）。在本目录打开终端，依次执行：
+照片命名示例：`2025-12__Los-Angeles__01.jpg`。文件名中填写日期、地点和编号，上传到 `content/photos/` 后自动生成图片尺寸和图库。只知道年份时用 `2025__Tibet__01.jpg`，不需要为了上传补猜月份，也不需要另填照片 JSON。
+
+JSON 可在 GitHub 网页点击铅笔直接编辑，照片可在 `content/photos/` 页面使用 **Add file → Upload files**。提交到默认分支后自动发布。字段含义、完整示例和按钮步骤见 [内容维护手册](docs/内容维护手册.md)。
+
+V2 检查数据结构、链接、条目关联和图片资源，允许正常更新内容。`content/legacy/` 是旧站归档，`content/photos-legacy-links.json` 只用于兼容旧图片地址；日常维护不用修改归档、哈希或校验代码。
+
+## 在电脑预览
+
+使用 Node.js 22（至少 22.12），在包含 `package.json` 的目录运行：
 
 ```bash
 npm ci
 npm run dev
 ```
 
-在浏览器打开终端显示的本地网址。停止服务按 `Control + C`。不要通过双击 `index.html` 预览源码。
+浏览器打开终端给出的本地网址。停止按 `Control + C`，不要双击源码 `index.html` 预览。
 
 发布前查看构建结果：
 
@@ -31,24 +43,12 @@ npm run build
 npm run preview
 ```
 
-`npm run build` 自动生成图片衍生文件、运行 `content:check` 核对冻结的旧站内容、执行 TypeScript 检查、构建到 `dist/` 并执行构建校验。构建成功不等于每个外部网站都可访问，外链保留事项见内容审核记录。
+## 更新到 GitHub
 
-## 自动发布
+克隆或同步现有仓库，保存上一版备份，保留原 `.git`，把本源码目录**里面的文件**放入仓库根目录，Commit 并 Push。源码包解压后不能直接 Push，也不要把 ZIP 本身上传成网站。
 
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) 使用 Node.js 22 执行 `npm ci` 与 `npm run build`，上传 `dist/`，再部署到 GitHub Pages。它监听 `main` 和 `master`，只允许其中的仓库默认分支实际部署，也支持在 Actions 页面手动启动。
+Pages Source 使用 **GitHub Actions**。项目已有 [部署 workflow](.github/workflows/pages.yml)，不要再添加另一份 Pages/Jekyll 模板。默认分支为 `main` 或 `master` 时，Push 会执行 `npm ci` 和 `npm run build`，然后发布 `dist/`；无需手工提交 `dist/`、`node_modules/` 或生成的图片目录。
 
-仓库的 **Settings → Pages → Source** 必须设为 **GitHub Actions**。已有 workflow，无须另建 Jekyll 或 Static HTML 模板。项目 `base: '/'` 及站内路径对应当前账号的根站点；不要直接改成普通项目仓库名后发布到子路径。
+如果上一版使用 `static-pages` 直接发布，需要切回 Actions 并启用 workflow。备份、完整替换、切换发布来源和回滚步骤均已写入 [更新教程](docs/更新已上线网站.md)。
 
-提交 `package-lock.json`、`content/`、`scripts/` 和全部源码。`.gitignore` 已排除 `node_modules/`、`dist/`、`public/generated/`、`public/photography/assets/images/`、`public/images/profile.jpg`、`artifacts/`。图片产物会在构建时重新生成，包括保留旧图片 URL 所需的 JPEG 副本。
-
-## 添加一张摄影作品
-
-本次审核版冻结旧站的 35 条摄影记录，新增或修改会触发内容校验。后续请提供准备公开的新图片、确认后的标题与说明；由维护者处理源图、完整链接与元数据，并同步新增内容的校验基线，同时保留旧站归档。仅拖入图片不会完成发布所需的内容更新。
-
-维护脚本 `npm run photo:add -- "/absolute/path/to/new-photo.jpg"` 可处理方向、去除 EXIF/XMP/IPTC 等嵌入元数据并导入源图；它只负责图像导入，不能代替上述内容核对。确认新基线后再运行 `npm run build` 和 `npm run preview`。
-
-构建自动生成不同尺寸的 WebP/AVIF 及兼容旧 URL 的图片，不要手工编辑生成目录。公开源码仓库中的源图文件本身也会公开，应只加入准备公开的作品。
-
-## 出现问题
-
-先按 [中文教程中的排查表](docs/GITHUB_PAGES_发布教程.md) 找到失败步骤。需要协助时提供失败步骤的报错文字、仓库地址和出问题的网页地址；不需要提供密码、验证码或 token。
+研究装饰图用于表达主题，不代表论文实验结果。教学经历中的角色按本人确认填写；未提供的信息保留为空，课程链接目前留空。

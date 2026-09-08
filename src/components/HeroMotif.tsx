@@ -1,0 +1,5 @@
+export function HeroMotif() {
+  const nodes = [[83,112],[148,67],[214,111],[278,72],[332,143],[267,198],[186,174],[112,218],[203,276],[306,290],[347,229],[72,307]];
+  const links = [[0,1],[0,6],[0,7],[1,2],[2,3],[2,4],[2,6],[3,4],[4,5],[4,10],[5,6],[5,8],[5,9],[6,7],[6,8],[7,11],[8,9],[8,11],[9,10]];
+  return <svg className="hero-motif" viewBox="0 0 420 400" aria-hidden="true"><path className="motif-wash" d="M52 179C34 93 133 31 204 45c106 21 196 33 174 150-11 62-18 145-99 152-130 11-238-55-227-168Z"/><path className="motif-contour" d="M38 190C37 92 127 30 236 37M365 250c-13 65-100 112-195 98"/>{links.map(([a,b],i)=><line key={i} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]}/>)}{nodes.map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%3===0?8:5} className={`motif-node motif-node-${i%3}`}/>)}<path className="motif-group" d="M128 58Q208 31 235 111Q231 196 173 202Q78 143 128 58Z"/><path className="motif-group" d="M249 185Q348 159 364 227Q361 320 280 318Q226 270 249 185Z"/></svg>;
+}

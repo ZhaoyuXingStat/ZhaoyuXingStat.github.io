@@ -1,0 +1,92 @@
+[
+  {
+    "id": "networknet",
+    "title": "NetworkNet: A Deep Neural Network Approach for Random Networks with Sparse Nodal Attributes and Complex Nodal Heterogeneity",
+    "authors": "Xing Z., Yu X.",
+    "venue": "Preprint arXiv: 2604.11673",
+    "year": "2026+",
+    "type": "Preprint",
+    "arxivId": "2604.11673",
+    "url": "https://arxiv.org/abs/2604.11673",
+    "topicIds": [
+      "network-modeling"
+    ],
+    "cover": "networknet-morandi",
+    "abstract": "NetworkNet models count-valued directed networks through sender expansiveness and receiver popularity functions of nodal attributes. Two neural networks with skip connections and hierarchical sparsity constraints estimate these functions and select influential attributes."
+  },
+  {
+    "id": "palms",
+    "title": "PALMS: Parallel Adaptive Lasso with Multi-directional Signals for Latent Network Reconstruction.",
+    "authors": "Xing Z., Zhong W.",
+    "venue": "Preprint arXiv: 2411.11464",
+    "year": "2026+",
+    "type": "Preprint",
+    "arxivId": "2411.11464",
+    "url": "https://arxiv.org/pdf/2411.11464",
+    "topicIds": [
+      "network-reconstruction"
+    ],
+    "cover": "palms-morandi",
+    "abstract": "PALMS reconstructs latent network structure from observed nodal dynamics through parallel estimation on node partitions. Adaptive multidirectional regularization and aggregation across repeated partitions support the reconstruction."
+  },
+  {
+    "id": "directed-network",
+    "title": "Regularization and Selection in a Directed Network Model with Nodal Homophily and Nodal Effects.",
+    "authors": "Xing Z., Wang Y. X. R., Wood A.T.T., Zou T.",
+    "venue": "Preprint arXiv: 2504.04622",
+    "year": "2026+",
+    "type": "Preprint",
+    "arxivId": "2504.04622",
+    "url": "https://arxiv.org/pdf/2504.04622",
+    "topicIds": [
+      "network-modeling"
+    ],
+    "cover": "directed-network-morandi",
+    "abstract": "The model distinguishes reciprocity, nodal homophily, and sender and receiver effects in directed dyads. Adaptive Lasso regularization and a network information criterion are used for parameter selection."
+  },
+  {
+    "id": "flat",
+    "title": "FLAT: Fused Lasso Regression with Adaptive Minimum Spanning Tree with Applications on Thermohaline Circulation.",
+    "authors": "Xing Z., Che C., Chen Y.,  Zhong W.",
+    "venue": "Preprint arXiv: 2507.09800",
+    "year": "2026+",
+    "type": "Preprint",
+    "arxivId": "2507.09800",
+    "url": "https://arxiv.org/abs/2507.09800",
+    "topicIds": [
+      "spatial"
+    ],
+    "cover": "flat-morandi",
+    "abstract": "FLAT combines an adaptive minimum spanning tree, fused regularization, and an L1 penalty to estimate spatially varying regression coefficients. Its ocean application studies changes and boundaries in Atlantic temperature–salinity relationships."
+  },
+  {
+    "id": "calms",
+    "title": "CALMS: Constrained Adaptive Lasso with Multi-directional Signals for latent network reconstruction.",
+    "authors": "Xing, Z., Tan, H., Zhong, W., & Shi, L.",
+    "venue": "Neurocomputing, 630, 129545",
+    "year": "2025",
+    "type": "Journal",
+    "arxivId": "",
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0925231225002176",
+    "topicIds": [
+      "network-reconstruction"
+    ],
+    "cover": "",
+    "abstract": "CALMS reconstructs latent networks from observed nodal data using adaptive multidirectional penalties. Additional constraints keep estimates within the parameter space of the reconstruction problem."
+  },
+  {
+    "id": "golfs",
+    "title": "GOLFS: Feature selection via combining both global and local information for high dimensional clustering.",
+    "authors": "Xing, Z., Wan, Y., Wen, J., & Zhong, W.",
+    "venue": "Computational Statistics, 39(5), 2651-2675",
+    "year": "2024",
+    "type": "Journal",
+    "arxivId": "",
+    "url": "https://link.springer.com/article/10.1007/s00180-023-01393-x",
+    "topicIds": [
+      "high-dimensional"
+    ],
+    "cover": "golfs-morandi",
+    "abstract": "GOLFS selects features for high-dimensional clustering without observed cluster labels. It combines local geometric information from manifold learning with global sample relationships represented through regularized self-representation."
+  }
+]

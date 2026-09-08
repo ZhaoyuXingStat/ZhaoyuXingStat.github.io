@@ -1,5 +1,5 @@
 # Content audit
 
-See [内容审核报告](docs/内容审核报告.md) for the completed migration audit.
+See [V2内容审核报告](docs/内容审核报告.md) for the migration decisions and source comparisons. The paper titles, authors, years and link targets follow the old site, as requested.
 
-Run `npm run content:check` to compare current content against the archived old-site source, including exact link targets. The original wording, punctuation, and dates are intentional.
+`npm run content:check` checks editable content structure, references, links and source images. It does not freeze the site to the old archive; routine content updates do not require changing hashes or fixed record counts.

@@ -1,8 +1,8 @@
-import data from '../../content/site.json';
-export type Publication = {
-  id: string; title: string; citationHtml: string; year: string;
-  kind: string; url: string; featured: boolean;
-  visual: { slug: string; alt: string } | null;
-};
-export const { profile, keywords, biographyHtml, researchHtml, scholarHtml, teaching, talks } = data;
-export const publications: Publication[] = data.publications;
+import profile from '../../content/profile.json';
+import research from '../../content/research.json';
+import publications from '../../content/publications.json';
+import teaching from '../../content/teaching.json';
+import talks from '../../content/talks.json';
+export { profile, research, publications, teaching, talks };
+export type Publication = (typeof publications)[number];
+export type ResearchArea = (typeof research.areas)[number];

@@ -1,77 +1,98 @@
-import { access, readdir, readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { localFileFromUrl, readJson, requireFile, validateContent, validateUrl } from './validate-content.mjs';
 
-const root = process.cwd();
+const root = path.resolve(process.argv[2] ?? fileURLToPath(new URL('..', import.meta.url)));
 const dist = path.join(root, 'dist');
-const failures = [];
+const checked = new Set();
 
-async function exists(file) {
-  try { await access(file); return true; } catch { return false; }
+async function resource(url) {
+  const filename = localFileFromUrl(dist, url);
+  if (!checked.has(filename)) { await requireFile(filename, `dist${url}`); checked.add(filename); }
 }
 
-async function requireFile(relative) {
-  if (!(await exists(path.join(dist, relative)))) failures.push(`Missing dist/${relative}`);
-}
-
-async function walk(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const output = [];
-  for (const entry of entries) {
+async function filesUnder(directory) {
+  const files = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
     const full = path.join(directory, entry.name);
-    if (entry.isDirectory()) output.push(...await walk(full));
-    else output.push(full);
+    if (entry.isDirectory()) files.push(...await filesUnder(full));
+    else if (entry.isFile()) files.push(full);
   }
-  return output;
+  return files;
 }
 
-await Promise.all([
-  requireFile('index.html'),
-  requireFile('.nojekyll'),
-  requireFile('about/index.html'),
-  requireFile('about.html'),
-  requireFile('404.html'),
-  requireFile('photography/index.html'),
-  requireFile('generated/profile/zhaoyu-xing-960.webp'),
-  requireFile('generated/profile/zhaoyu-xing-960.avif'),
-  ...['networknet-v2', 'palms', 'flat', 'directed-network'].flatMap((slug) => [
-    requireFile(`generated/research/${slug}-1440.webp`),
-    requireFile(`generated/research/${slug}-1440.avif`),
-  ]),
-]);
+async function localLink(url, from = '/') {
+  if (!url || url.startsWith('#') || /^(?:data:|mailto:|https?:\/\/)/i.test(url)) return;
+  const resolved = new URL(url, `https://build-check.invalid${from}`);
+  assert.equal(resolved.origin, 'https://build-check.invalid', `Unexpected local URL in ${from}: ${url}`);
+  validateUrl(resolved.pathname, `Local URL in ${from}`, { optional: false, localOnly: true });
+  let filename = localFileFromUrl(dist, resolved.pathname);
+  if (resolved.pathname.endsWith('/')) filename = path.join(filename, 'index.html');
+  else if ((await stat(filename).catch(() => null))?.isDirectory()) filename = path.join(filename, 'index.html');
+  await requireFile(filename, `local target ${url} referenced by ${from}`);
+  checked.add(filename);
+}
 
-const manifestPath = path.join(dist, 'generated', 'photos', 'manifest.json');
-if (await exists(manifestPath)) {
-  const photos = JSON.parse(await readFile(manifestPath, 'utf8'));
-  if (photos.length !== 35) failures.push(`Expected 35 migrated photographs, found ${photos.length}`);
-  if (new Set(photos.map((photo) => photo.id)).size !== photos.length) failures.push('Photo IDs are not unique');
-  for (const photo of photos) {
-    if (!(await exists(path.join(dist, photo.originalHref)))) failures.push(`Missing original photo target ${photo.originalHref}`);
-    for (const format of Object.values(photo.sources)) {
-      for (const url of Object.values(format)) {
-        if (!(await exists(path.join(dist, url.replace(/^\//, ''))))) failures.push(`Missing derivative ${url}`);
-      }
+try {
+  const content = await validateContent({ root });
+  // Application routes are stable; content counts come from the editable files.
+  for (const file of ['index.html', 'photography/index.html', 'about/index.html', 'about.html', '404.html', '.nojekyll']) {
+    if (file === '.nojekyll') assert.ok((await stat(path.join(dist, file)).catch(() => null))?.isFile(), 'Missing dist/.nojekyll');
+    else await resource(`/${file}`);
+  }
+  for (const size of [480, 960]) for (const format of ['webp', 'avif']) await resource(`/generated/profile/zhaoyu-xing-${size}.${format}`);
+  await resource('/images/profile.jpg');
+  for (const slug of content.covers) for (const size of [720, 1440]) for (const format of ['webp', 'avif']) await resource(`/generated/research/${slug}-${size}.${format}`);
+
+  const photos = await readJson(path.join(dist, 'generated/photos/manifest.json'));
+  assert.ok(Array.isArray(photos), 'The generated photo manifest must be an array');
+  assert.equal(photos.length, content.photoEntries.length, 'Photo manifest is stale: its count does not match content/photos/. Rebuild assets.');
+  assert.equal(new Set(photos.map((photo) => photo.id)).size, photos.length, 'Photo manifest IDs are not unique');
+  for (const [index, expected] of content.photoEntries.entries()) {
+    const photo = photos[index];
+    for (const field of ['id', 'title', 'caption', 'date', 'year', 'sequence', 'originalHref']) assert.equal(photo[field], expected[field], `Photo manifest ${index + 1}: ${field} differs from current source ${expected.filename}`);
+    assert.equal(photo.alt, `${photo.title}${photo.caption ? ` — ${photo.caption}` : ''}`, `Incorrect alt text for ${photo.id}`);
+    assert.ok(Number.isInteger(photo.width) && photo.width > 0 && Number.isInteger(photo.height) && photo.height > 0, `Invalid image dimensions for ${photo.id}`);
+    const expectedSources = {
+      webp: { small: `/generated/photos/${photo.id}-480.webp`, medium: `/generated/photos/${photo.id}-960.webp`, large: `/generated/photos/${photo.id}-1600.webp` },
+      avif: { medium: `/generated/photos/${photo.id}-960.avif`, large: `/generated/photos/${photo.id}-1600.avif` },
+    };
+    assert.deepEqual(photo.sources, expectedSources, `Incorrect responsive asset URLs for ${photo.id}`);
+    for (const format of Object.values(photo.sources)) for (const url of Object.values(format)) await resource(url);
+    await resource(`/generated/photos/${photo.id}-full.jpg`);
+    await resource(photo.originalHref);
+    for (const url of expected.aliases) await resource(url);
+  }
+  assert.deepEqual(photos, await readJson(path.join(root, 'public/generated/photos/manifest.json')), 'dist photo manifest differs from the generated public manifest; run the complete build');
+
+  const siteOrigins = new Set();
+  if (/^https?:\/\//i.test(content.profile.links?.website ?? '')) siteOrigins.add(new URL(content.profile.links.website).origin);
+  for (const { url } of content.links) {
+    if (/^https?:\/\//i.test(url)) {
+      const parsed = new URL(url);
+      if (siteOrigins.has(parsed.origin)) await localLink(parsed.pathname, '/');
+    } else if (!url.startsWith('mailto:')) await localLink(url, '/');
+  }
+
+  for (const filename of await filesUnder(dist)) {
+    const relative = path.relative(dist, filename).split(path.sep).join('/');
+    assert.ok(!/^(?:content|src|node_modules|\.git)\//.test(relative), `Source-only directory leaked into the published build: ${relative}`);
+    if (/\.html$/i.test(filename)) {
+      const html = await readFile(filename, 'utf8');
+      assert.ok(!/\/(?:src|node_modules)\//.test(html), `Uncompiled source reference remains in ${relative}`);
+      assert.ok(!/__ZX_[A-Z_]+__/.test(html), `Unresolved profile metadata placeholder remains in ${relative}`);
+      for (const match of html.matchAll(/<(?:script|link|img|source)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) await localLink(match[1].replace(/&amp;/g, '&'), `/${relative}`);
+    } else if (/\.css$/i.test(filename)) {
+      const css = await readFile(filename, 'utf8');
+      // Consume a whole quoted data URI; its SVG may itself contain url(#id).
+      for (const match of css.matchAll(/url\(\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^)]*))\s*\)/gi)) await localLink((match[1] ?? match[2] ?? match[3]).trim(), `/${relative}`);
     }
   }
-} else {
-  failures.push('Missing photography manifest');
+  console.log(`Build verified: homepage and photography entry points, compatibility routes, ${content.publications.length} publications, ${content.research.areas.length} research areas, and ${photos.length} photographs.`);
+  console.log(`Verified ${content.covers.length} responsive research covers, profile assets, full-size downloads, legacy photo aliases, manifest/source consistency, and ${checked.size} local resource targets.`);
+} catch (error) {
+  console.error(`Build validation failed: ${error.message}`);
+  process.exitCode = 1;
 }
-
-if (await exists(dist)) {
-  const files = await walk(dist);
-  const leaked = files.filter((file) => /\.(jpe?g|png|tiff?)$/i.test(file) && !/^photography\/assets\/images\/(fulls|thumbs)\/[^/]+\.jpg$/.test(path.relative(dist, file)) && path.relative(dist, file) !== 'images/profile.jpg');
-  if (leaked.length) failures.push(`Unoptimized raster source leaked into dist: ${leaked.map((file) => path.relative(dist, file)).join(', ')}`);
-  const textFiles = files.filter((file) => /\.(html|js|json)$/i.test(file));
-  for (const file of textFiles) {
-    const text = await readFile(file, 'utf8');
-    if (/Hao Zeng|academicpages\.github\.io|Paper Title Number/i.test(text)) {
-      failures.push(`Legacy template content found in ${path.relative(dist, file)}`);
-    }
-  }
-}
-
-if (failures.length) {
-  console.error(failures.join('\n'));
-  process.exit(1);
-}
-
-console.log('Validated two entry pages, 35-photo manifest, responsive assets, and clean content boundaries.');

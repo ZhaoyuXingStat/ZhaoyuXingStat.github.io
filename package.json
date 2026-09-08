@@ -1,7 +1,7 @@
 {
   "name": "zhaoyu-xing-academic-portfolio",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "assets:build": "node scripts/build-assets.mjs",
@@ -11,10 +11,9 @@
     "build": "npm run content:check && tsc --noEmit && vite build",
     "postbuild": "npm run validate",
     "preview": "vite preview",
-    "photo:add": "node scripts/import-photo.mjs",
-    "photos:sanitize": "node scripts/sanitize-photo-sources.mjs",
     "validate": "node scripts/validate-build.mjs",
-    "content:check": "node scripts/validate-content.mjs"
+    "content:check": "node scripts/validate-content.mjs",
+    "photos:build": "node scripts/build-photos.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

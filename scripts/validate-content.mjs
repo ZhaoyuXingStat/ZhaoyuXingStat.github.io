@@ -1,237 +1,210 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFile, readdir } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { comparePhotos, parsePhotoFilename } from './photo-filename.mjs';
 
-// An optional root argument permits isolated checks without changing the project.
-const root = path.resolve(process.argv[2] ?? fileURLToPath(new URL('..', import.meta.url)));
-const legacy = path.join(root, 'content/legacy');
-// Pin the audited manifest itself, so editing a source and its recorded hash does
-// not silently redefine the baseline. Rebaselining requires a separate audit.
-const baselineManifestHash = '639d88e0f934fe9266b81bbee11cac2f4c301521f888acd3e228639ccad696f8';
-const sha256 = (value) => createHash('sha256').update(value).digest('hex');
-const read = (relative) => readFile(path.join(legacy, relative), 'utf8');
-let assertions = 0;
-let richTextLinks = 0;
+const defaultRoot = fileURLToPath(new URL('..', import.meta.url));
+const idPattern = /^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/;
+const arxivPattern = /^(?:\d{4}\.\d{4,5}|[A-Za-z.-]+\/\d{7})(?:v[1-9]\d*)?$/;
 
-function equal(actual, expected, label) {
-  assert.deepStrictEqual(actual, expected, label);
-  assertions += 1;
+export async function readJson(filename, fallback) {
+  try { return JSON.parse(await readFile(filename, 'utf8')); }
+  catch (error) {
+    if (error.code === 'ENOENT' && fallback !== undefined) return fallback;
+    throw new Error(`${filename}: ${error.message}`);
+  }
 }
 
-function text(value) {
-  assert.equal(typeof value, 'string', 'Content text must be a string');
-  return value.replace(/\s+/gu, ' ').trim();
+export async function requireFile(filename, label = filename) {
+  const info = await stat(filename).catch(() => null);
+  assert.ok(info?.isFile() && info.size > 0, `Missing or empty file: ${label}`);
 }
 
-function decodeEntities(value) {
-  const named = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
-  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, key) => {
-    if (key.startsWith('#')) return String.fromCodePoint(Number.parseInt(key.slice(key[1].toLowerCase() === 'x' ? 2 : 1), key[1].toLowerCase() === 'x' ? 16 : 10));
-    assert.ok(Object.hasOwn(named, key), `Unsupported HTML entity ${entity}; review its visible text`);
-    return named[key];
+function object(value, label) {
+  assert.ok(value && typeof value === 'object' && !Array.isArray(value), `${label} must be an object`);
+}
+
+function string(value, label, required = false) {
+  assert.equal(typeof value, 'string', `${label} must be a string${required ? '' : '; use "" for an optional empty field'} (do not remove it or use null)`);
+  assert.ok(!required || value.trim(), `${label} cannot be empty`);
+}
+
+function strings(value, label) {
+  assert.ok(Array.isArray(value), `${label} must be an array (use [] when empty)`);
+  value.forEach((item, index) => string(item, `${label}[${index}]`, true));
+  assert.equal(new Set(value).size, value.length, `${label} contains duplicate entries`);
+}
+
+function records(value, label) {
+  assert.ok(Array.isArray(value), `${label} must be an array`);
+  const ids = new Set();
+  value.forEach((item, index) => {
+    object(item, `${label}[${index}]`);
+    assert.ok(typeof item.id === 'string' && idPattern.test(item.id), `${label}[${index}].id must contain letters, digits, and single hyphens`);
+    assert.ok(!ids.has(item.id), `${label} contains duplicate id "${item.id}"`);
+    ids.add(item.id);
+  });
+  return ids;
+}
+
+export function validateUrl(value, label, { optional = true, localOnly = false } = {}) {
+  string(value, label, !optional);
+  if (value === undefined || value === null || value === '') return;
+  assert.ok(value === value.trim() && !/[\u0000-\u0020\\]/u.test(value), `${label} contains whitespace or an invalid separator; encode spaces as %20`);
+  assert.ok(!value.startsWith('//'), `${label} must specify https://, http://, mailto:, or a local path`);
+  const parsed = new URL(value, 'https://content-check.invalid/');
+  assert.ok(['https:', 'http:', 'mailto:'].includes(parsed.protocol), `${label} uses unsupported protocol ${parsed.protocol}`);
+  if (parsed.protocol === 'mailto:') assert.ok(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(decodeURIComponent(parsed.pathname)), `${label} has an invalid email address`);
+  else assert.ok(parsed.hostname && !parsed.username && !parsed.password, `${label} must have a host and no embedded credentials`);
+  if (localOnly) assert.ok(value.startsWith('/') && !value.startsWith('//'), `${label} must be a local absolute path`);
+  if (!/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)) {
+    const pathname = decodeURIComponent(value.split(/[?#]/)[0]);
+    assert.ok(!pathname.split('/').includes('..') && !pathname.includes('\\'), `${label} cannot contain parent path segments`);
+  }
+}
+
+export function localFileFromUrl(directory, value) {
+  validateUrl(value, 'Local resource URL', { optional: false, localOnly: true });
+  const relative = decodeURIComponent(value.split(/[?#]/)[0]).replace(/^\/+/, '');
+  const resolved = path.resolve(directory, relative);
+  assert.ok(resolved === path.resolve(directory) || resolved.startsWith(`${path.resolve(directory)}${path.sep}`), `Resource escapes output directory: ${value}`);
+  return resolved;
+}
+
+function richText(value, label, links) {
+  string(value, label);
+  if (!value) return;
+  assert.ok(!/<\s*(?:script|style|iframe|object|embed)\b|\bon[a-z]+\s*=/i.test(value), `${label} contains unsupported executable markup`);
+  [...value.matchAll(/<a\b([^>]*)>/gi)].forEach((match, index) => {
+    const href = match[1].match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    assert.ok(href, `${label} link ${index + 1} needs a quoted href`);
+    const url = (href[1] ?? href[2]).replace(/&amp;/g, '&').replace(/&#(?:x([\da-f]+)|(\d+));/gi, (_m, hex, decimal) => String.fromCodePoint(Number.parseInt(hex ?? decimal, hex ? 16 : 10)));
+    validateUrl(url, `${label} link ${index + 1}`, { optional: false });
+    links.push({ label: `${label} link ${index + 1}`, url });
   });
 }
 
-function htmlText(value) {
-  assert.equal(typeof value, 'string', 'HTML content must be a string');
-  assert.ok(!/<\s*(script|style|iframe|object)\b/i.test(value), 'Executable or invisible document content is not allowed in copied text');
-  return text(decodeEntities(value.replace(/<!--[^]*?-->/g, '').replace(/<br\s*\/?\s*>/gi, ' ').replace(/<[^>]*>/g, '')));
-}
-
-function markdownText(value) {
-  return text(value.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1'));
-}
-
-function markdownLinks(value) {
-  return [...value.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)].map((match) => ({ label: markdownText(match[1]), href: match[2] }));
-}
-
-function htmlLinks(value) {
-  const anchors = [...value.matchAll(/<a\b([^>]*?)>([^]*?)<\/a\s*>/gi)];
-  equal(anchors.length, (value.match(/<a\b/gi) ?? []).length, 'All rich-text anchors must have a closing tag');
-  return anchors.map((match) => {
-    const href = match[1].match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
-    assert.ok(href, 'A rich-text anchor is missing its href');
-    return { label: htmlText(match[2]), href: decodeEntities(href[1] ?? href[2] ?? href[3]) };
-  });
-}
-
-function compareRichText(actual, expectedMarkdown, label) {
-  equal(htmlText(actual), markdownText(expectedMarkdown), `${label}: visible text differs (punctuation is significant)`);
-  const expectedLinks = markdownLinks(expectedMarkdown);
-  equal(htmlLinks(actual), expectedLinks, `${label}: link labels, order, or exact href values differ`);
-  richTextLinks += expectedLinks.length;
-}
-
-// The audited YAML files only use single-line scalar values for these fields.
-// This deliberately does not pretend to be a general YAML parser.
-function scalar(source, key, indent = 0) {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = source.match(new RegExp(`^${' '.repeat(indent)}${escaped}\\s*:\\s*([^\\n\\r]*)`, 'm'));
-  assert.ok(match, `Missing legacy scalar ${key}`);
-  let value = match[1].trim().replace(/^&[A-Za-z_][\w-]*\s+/, '');
-  if (value.startsWith('"')) {
-    const quoted = value.match(/^"(?:\\.|[^"\\])*"/);
-    assert.ok(quoted, `Malformed quoted scalar ${key}`);
-    value = JSON.parse(quoted[0]);
-  } else if (value.startsWith("'")) {
-    const quoted = value.match(/^'((?:''|[^'])*)'/);
-    assert.ok(quoted, `Malformed quoted scalar ${key}`);
-    value = quoted[1].replace(/''/g, "'");
-  } else {
-    value = value.replace(/\s+#.*$/, '').trim();
+/** Validate editable records, not an immutable snapshot or scholarly facts. */
+export async function validateContent({ root = defaultRoot } = {}) {
+  root = path.resolve(root);
+  const content = path.join(root, 'content');
+  const [profile, publications, research, teaching, talks, legacyPhotos] = await Promise.all(
+    ['profile', 'publications', 'research', 'teaching', 'talks', 'photos-legacy-links'].map((name) => readJson(path.join(content, `${name}.json`), name === 'photos-legacy-links' ? {} : undefined)),
+  );
+  object(profile, 'profile.json'); object(research, 'research.json'); object(legacyPhotos, 'photos-legacy-links.json');
+  string(profile.name, 'profile.name', true);
+  for (const field of ['chineseName', 'role', 'bio', 'department', 'university', 'location', 'description', 'email']) string(profile[field], `profile.${field}`);
+  string(profile.email, 'profile.email', true);
+  validateUrl(`mailto:${profile.email}`, 'profile.email');
+  strings(profile.interests, 'profile.interests');
+  const links = [];
+  object(profile.links, 'profile.links');
+  for (const name of ['website', 'scholar', 'scholarPublications', 'github', 'githubFooter', 'orcid', 'researchGate', 'photography']) string(profile.links[name], `profile.links.${name}`);
+  assert.ok(/^https?:\/\//i.test(profile.links.website), 'profile.links.website must be the absolute website URL used for page metadata');
+  for (const [name, url] of Object.entries(profile.links)) {
+    validateUrl(url, `profile.links.${name}`);
+    if (url) links.push({ label: `profile.links.${name}`, url });
   }
-  assert.ok(value && !/^[#|>]/.test(value), `Empty or unsupported scalar ${key}`);
-  return value;
-}
-
-async function listFiles(directory, prefix = '') {
-  const files = [];
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    assert.ok(!entry.isSymbolicLink(), `Baseline cannot contain symlinks: ${prefix}${entry.name}`);
-    if (entry.isDirectory()) files.push(...await listFiles(path.join(directory, entry.name), `${prefix}${entry.name}/`));
-    else if (entry.isFile()) files.push(`${prefix}${entry.name}`);
-  }
-  return files.sort();
-}
-
-function bullets(section) {
-  return section.split(/\r?\n/).filter((line) => /^\s*-\s+/.test(line)).map((line) => line.replace(/^\s*-\s+/, '').trim());
-}
-
-function authorHref(template, field, value) {
-  const token = new RegExp(`\\{\\{\\s*(?:site\\.)?author\\.${field}\\s*\\}\\}`);
-  const matches = [...template.matchAll(/\bhref="([^"]*)"/g)].map((match) => match[1]).filter((href) => token.test(href));
-  equal(matches.length, 1, `One legacy ${field} hyperlink is expected in its source template`);
-  return matches[0].replace(token, value);
-}
-
-try {
-  const manifestBytes = await readFile(path.join(legacy, 'SHA256.json'));
-  equal(sha256(manifestBytes), baselineManifestHash, 'Legacy SHA256.json was changed; the audited baseline must not be silently replaced');
-  const hashes = JSON.parse(manifestBytes.toString('utf8'));
-  const baselineFiles = Object.keys(hashes).sort();
-  equal((await listFiles(legacy)).filter((file) => file !== 'SHA256.json'), baselineFiles, 'The baseline file inventory differs from SHA256.json');
-  for (const relative of baselineFiles) {
-    assert.ok(!path.isAbsolute(relative) && !relative.split('/').includes('..'), `Invalid baseline path ${relative}`);
-    equal(sha256(await readFile(path.join(legacy, relative))), hashes[relative], `Legacy source changed: ${relative}`);
-  }
-
-  const [about, profileConfig, navigation, photoConfig, authorTemplate, footerTemplate, photoTemplate, site, photos] = await Promise.all([
-    read('about.md'), read('profile-config.yml'), read('navigation.yml'), read('photography-config.yml'),
-    read('author-profile.html'), read('footer.html'), read('photography-layout.html'),
-    readFile(path.join(root, 'content/site.json'), 'utf8').then(JSON.parse),
-    readFile(path.join(root, 'content/photos.json'), 'utf8').then(JSON.parse),
-  ]);
-
-  // Honors and memberships were explicitly hidden in the original homepage.
-  const visibleAbout = about.replace(/^---\r?\n[^]*?\r?\n---\r?\n/, '').split(/<div\s+style="display:none">/)[0];
-  const headingMatches = [...visibleAbout.matchAll(/^##\s+(.+?)\s*$/gm)];
-  const sections = new Map(headingMatches.map((match, index) => [match[1], visibleAbout.slice(match.index + match[0].length, headingMatches[index + 1]?.index ?? visibleAbout.length)]));
-  const preamble = visibleAbout.slice(0, headingMatches[0].index);
-  const paragraphs = preamble.split(/\r?\n\s*\r?\n/).map((part) => part.trim()).filter((part) => part && !part.startsWith('>'));
-  equal(paragraphs.length, 2, 'Legacy biography and research paragraph extraction must remain unambiguous');
-  const keywords = preamble.match(/^>\s*(.+)$/m)?.[1];
-  assert.ok(keywords, 'The legacy research keyword line is missing');
-  equal(text(site.keywords), text(keywords), 'Research keywords differ');
-  compareRichText(site.biographyHtml, paragraphs[0], 'Complete biography');
-  compareRichText(site.researchHtml, paragraphs[1], 'Complete research paragraph');
-
-  const sourcePublications = ['Working Papers', 'Publications'].flatMap((kind) => {
-    assert.ok(sections.has(kind), `Missing legacy section ${kind}`);
-    return bullets(sections.get(kind)).map((citation) => ({ kind, citation }));
-  });
-  equal(site.publications.length, sourcePublications.length, 'Publication count differs from the baseline');
-  equal(new Set(site.publications.map((item) => item.id)).size, sourcePublications.length, 'Publication IDs must be unique');
-  sourcePublications.forEach(({ kind, citation }, index) => {
-    const item = site.publications[index];
-    const label = `Publication ${index + 1} (${item.id})`;
-    compareRichText(item.citationHtml, citation, `${label} complete citation`);
-    equal(item.kind, kind, `${label}: section classification differs`);
-    equal(item.year, citation.match(/\((\d{4}\+?)\)\./)?.[1], `${label}: year differs`);
-    const title = kind === 'Working Papers' ? citation.match(/"([^"]+)"/)?.[1] : citation.match(/\(\d{4}\)\.\s+(.+?)\s+\*/)?.[1];
-    assert.ok(title, `${label}: cannot derive the original title`);
-    equal(text(item.title), text(title), `${label}: title differs`);
-    equal(item.url, markdownLinks(citation).find((link) => link.label === 'Download')?.href, `${label}: exact Download URL differs`);
-    equal(item.featured, kind === 'Working Papers', `${label}: working-paper visibility differs`);
-  });
-
-  for (const [field, heading] of [['teaching', 'Teaching Experience'], ['talks', 'Talks']]) {
-    assert.ok(sections.has(heading), `Missing legacy section ${heading}`);
-    const rows = bullets(sections.get(heading));
-    equal(site[field].length, rows.length, `${heading}: item count differs from the baseline`);
-    rows.forEach((row, index) => compareRichText(site[field][index], row, `${heading} ${index + 1}`));
-  }
-
-  const scholarSentence = sections.get('Publications').split(/\r?\n/).find((line) => line.startsWith('See my '));
-  assert.ok(scholarSentence, 'The original Google Scholar sentence is missing');
-  compareRichText(site.scholarHtml, scholarSentence, 'Google Scholar publication sentence');
-
-  const authorValue = (key) => scalar(profileConfig, key, 2);
-  const expectedProfile = {
-    name: authorValue('name'), chineseName: scalar(profileConfig, 'title').split('/')[1].trim(),
-    role: scalar(profileConfig, 'description'), bio: authorValue('bio'),
-    department: paragraphs[0].match(/within the ([^.]+)\./)?.[1],
-    university: authorValue('employer'), location: authorValue('location'), email: authorValue('email'),
-    description: scalar(profileConfig, 'description'),
+  richText(profile.biographyHtml, 'profile.biographyHtml', links);
+  richText(profile.researchHtml, 'profile.researchHtml', links);
+  const publicationIds = records(publications, 'publications.json');
+  const areaIds = records(research.areas, 'research.areas');
+  records(teaching, 'teaching.json'); records(talks, 'talks.json');
+  const covers = new Set();
+  const cover = (value, label) => {
+    string(value, label);
+    if (!value) return;
+    assert.ok(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value), `${label} must be a lowercase image slug without an extension`);
+    covers.add(value);
   };
-  for (const [field, expected] of Object.entries(expectedProfile)) {
-    assert.ok(expected, `Cannot derive profile.${field} from the legacy sources`);
-    equal(text(site.profile[field]), text(expected), `profile.${field} differs`);
+  const link = (value, label) => { validateUrl(value, label); if (value) links.push({ label, url: value }); };
+  for (const pub of publications) {
+    const label = `publication "${pub.id}"`;
+    for (const field of ['title', 'authors', 'type']) string(pub[field], `${label}.${field}`, true);
+    assert.ok(['Journal', 'Preprint'].includes(pub.type), `${label}.type must be Journal or Preprint`);
+    for (const field of ['venue', 'year', 'abstract', 'arxivId']) string(pub[field], `${label}.${field}`);
+    link(pub.url, `${label}.url`); cover(pub.cover, `${label}.cover`);
+    strings(pub.topicIds, `${label}.topicIds`);
+    for (const id of pub.topicIds) assert.ok(areaIds.has(id), `${label}.topicIds refers to missing research area "${id}"`);
+    if (pub.arxivId) assert.ok(arxivPattern.test(pub.arxivId), `${label}.arxivId is invalid`);
+    if (pub.type === 'Preprint') {
+      assert.ok(pub.arxivId && arxivPattern.test(pub.arxivId), `${label}: Preprint requires an arxivId`);
+      const match = pub.venue?.match(/^Preprint\s+(?:[·•]\s*)?arXiv:\s*(\S+)\s*$/);
+      assert.equal(match?.[1], pub.arxivId, `${label}: use "Preprint arXiv: ${pub.arxivId}" as venue`);
+    }
+    if (pub.url) {
+      const url = new URL(pub.url, 'https://content-check.invalid/');
+      if (['arxiv.org', 'www.arxiv.org', 'export.arxiv.org'].includes(url.hostname)) {
+        const linkedId = url.pathname.replace(/^\/(?:abs|pdf)\//, '').replace(/\.pdf$/, '');
+        assert.ok(/^\/(?:abs|pdf)\//.test(url.pathname) && arxivPattern.test(linkedId), `${label}.url must address an arXiv abstract or PDF`);
+        if (pub.arxivId) assert.equal(linkedId.replace(/v\d+$/, ''), pub.arxivId.replace(/v\d+$/, ''), `${label}: URL and arxivId identify different papers`);
+      } else if (pub.type === 'Preprint') assert.fail(`${label}: Preprint URL must identify its arXiv paper (or be left empty)`);
+    }
   }
-  const expectedLinks = {
-    website: authorHref(authorTemplate, 'uri', authorValue('uri')),
-    scholar: authorHref(authorTemplate, 'googlescholar', authorValue('googlescholar')),
-    scholarPublications: markdownLinks(scholarSentence)[0].href,
-    github: authorHref(authorTemplate, 'github', authorValue('github')),
-    githubFooter: authorHref(footerTemplate, 'github', authorValue('github')),
-    orcid: authorHref(authorTemplate, 'orcid', authorValue('orcid')),
-    researchGate: authorHref(authorTemplate, 'researchgate', authorValue('researchgate')),
-    photography: scalar(navigation, 'url', 2),
-  };
-  equal(Object.keys(site.profile.links).sort(), Object.keys(expectedLinks).sort(), 'Profile link inventory differs');
-  for (const [field, href] of Object.entries(expectedLinks)) equal(site.profile.links[field], href, `profile.links.${field}: exact href differs`);
-  equal(`mailto:${site.profile.email}`, authorHref(authorTemplate, 'email', authorValue('email')), 'Email href differs');
-  equal(scalar(photoConfig, 'author'), site.profile.name, 'Photography author differs from the profile');
-  equal(scalar(photoConfig, 'email'), site.profile.email, 'Photography email differs from the profile');
+  for (const area of research.areas) {
+    const label = `research area "${area.id}"`;
+    string(area.title, `${label}.title`, true); string(area.summary, `${label}.summary`);
+    strings(area.topics, `${label}.topics`);
+    strings(area.publicationIds, `${label}.publicationIds`); cover(area.cover, `${label}.cover`);
+    for (const id of area.publicationIds) {
+      assert.ok(publicationIds.has(id), `${label} refers to missing publication "${id}"`);
+      assert.ok(publications.find((pub) => pub.id === id).topicIds.includes(area.id), `${label} lists "${id}" but that publication's topicIds omit "${area.id}"`);
+    }
+  }
+  for (const pub of publications) for (const id of pub.topicIds) assert.ok(research.areas.find((area) => area.id === id).publicationIds.includes(pub.id), `Publication "${pub.id}" uses topic "${id}" but the research area's publicationIds omit it`);
+  for (const course of teaching) {
+    const label = `teaching "${course.id}"`;
+    string(course.title, `${label}.title`, true); string(course.kind, `${label}.kind`, true);
+    assert.ok(['Course', 'Competition', 'Textbook'].includes(course.kind), `${label}.kind must be Course, Competition, or Textbook`);
+    for (const field of ['term', 'institution', 'code', 'role', 'level', 'description', 'instructor']) string(course[field], `${label}.${field}`);
+    link(course.url, `${label}.url`);
+  }
+  for (const talk of talks) {
+    const label = `talk "${talk.id}"`; string(talk.event, `${label}.event`, true);
+    for (const field of ['place', 'year']) string(talk[field], `${label}.${field}`);
+    link(talk.url, `${label}.url`);
+  }
+  for (const slug of covers) await requireFile(path.join(content, 'research', `${slug}.png`), `content/research/${slug}.png`);
+  await requireFile(path.join(content, 'profile/zhaoyu-xing.jpg'), 'content/profile/zhaoyu-xing.jpg');
+  const photoEntries = [];
+  const photoIds = new Set(), identities = new Set(), aliasOwners = new Map();
+  for (const file of await readdir(path.join(content, 'photos'), { withFileTypes: true })) {
+    if (file.name.startsWith('.')) continue;
+    assert.ok(file.isFile(), `content/photos/${file.name} must be an image directly inside content/photos/`);
+    await requireFile(path.join(content, 'photos', file.name), `content/photos/${file.name}`);
+    const entry = parsePhotoFilename(file.name);
+    assert.ok(!identities.has(entry.identity), `Duplicate photograph date, location, and sequence: ${file.name}`);
+    identities.add(entry.identity);
+    const legacy = legacyPhotos[file.name];
+    if (legacy !== undefined) object(legacy, `Legacy photo entry ${file.name}`);
+    entry.id = legacy?.id ?? entry.id;
+    assert.ok(typeof entry.id === 'string' && idPattern.test(entry.id) && !photoIds.has(entry.id), `Duplicate or invalid photo id "${entry.id}"`);
+    photoIds.add(entry.id);
+    entry.originalHref = legacy?.fullHref ?? `/generated/photos/${entry.id}-full.jpg`;
+    validateUrl(entry.originalHref, `${file.name}.originalHref`, { optional: false, localOnly: true });
+    entry.aliases = [];
+    if (legacy) {
+      assert.ok(/^\/photography\/assets\/images\/fulls\/[^/?#]+\.(?:jpe?g|png)$/i.test(entry.originalHref), `Invalid legacy photo target: ${entry.originalHref}`);
+      const names = new Set([path.posix.basename(entry.originalHref)]);
+      if (legacy.sourceFilename) names.add(legacy.sourceFilename);
+      for (const name of names) {
+        assert.ok(path.basename(name) === name && !/[?#\\]/.test(name), `Invalid legacy photo alias: ${name}`);
+        assert.ok(!aliasOwners.has(name) || aliasOwners.get(name) === entry.id, `Legacy photo alias "${name}" is shared by different photographs`);
+        aliasOwners.set(name, entry.id);
+        for (const kind of ['fulls', 'thumbs']) entry.aliases.push(`/photography/assets/images/${kind}/${name}`);
+      }
+    }
+    photoEntries.push(entry);
+  }
+  photoEntries.sort(comparePhotos);
+  return { root, profile, publications, research, teaching, talks, covers: [...covers], links, photoEntries };
+}
 
-  // Enumerate every baseline metadata file, including extensionless GoldCoast.
-  const metadataFiles = baselineFiles.filter((file) => file.startsWith('photo-metadata/'));
-  equal(Object.keys(photos).length, metadataFiles.length, 'Photo count differs from the baseline');
-  const byStem = new Map();
-  for (const [filename, photo] of Object.entries(photos)) {
-    equal(path.basename(filename), filename, `Photo key must be a filename: ${filename}`);
-    const stem = path.parse(filename).name;
-    assert.ok(!byStem.has(stem), `Duplicate photo stem ${stem}`);
-    byStem.set(stem, { filename, photo });
-  }
-  const originalPhotoTemplate = [...photoTemplate.matchAll(/\bhref="([^"]*)"/g)].map((match) => match[1]).find((href) => href.includes('image.path'));
-  assert.ok(originalPhotoTemplate, 'Original photography full-image href template is missing');
-  for (const metadataFile of metadataFiles) {
-    const source = await read(metadataFile);
-    assert.ok(source.startsWith('---'), `Photo metadata lacks frontmatter: ${metadataFile}`);
-    const stem = path.basename(metadataFile).split('.')[0];
-    const record = byStem.get(stem);
-    assert.ok(record, `Missing migrated photo ${stem}`);
-    equal(text(record.photo.title), text(scalar(source, 'title')), `${record.filename}: original title differs`);
-    equal(text(record.photo.caption), text(scalar(source, 'caption')), `${record.filename}: original caption differs`);
-    const originalHref = originalPhotoTemplate.replace(/{{\s*site\.baseurl\s*}}/g, scalar(photoConfig, 'baseurl')).replace(/{{\s*image\.path[^}]*}}/g, stem);
-    assert.ok(!originalHref.includes('{{'), `Unresolved legacy photo href ${originalHref}`);
-    equal(record.photo.originalHref, originalHref, `${record.filename}: exact original full-image href differs`);
-  }
-
-  console.log(`Content verified: ${baselineFiles.length} unchanged legacy files and their pinned SHA256 manifest.`);
-  console.log(`Verified ${sourcePublications.length} complete citations, 2 complete biography/research paragraphs, research keywords, and the Scholar sentence.`);
-  console.log(`Verified ${site.teaching.length} teaching entries, ${site.talks.length} talks, ${Object.keys(expectedProfile).length} profile fields, ${Object.keys(expectedLinks).length} positioned profile URLs, ${richTextLinks} rich-text links, and the email href.`);
-  console.log(`Verified ${metadataFiles.length} photographs × title, caption, and exact originalHref, including extensionless metadata. ${assertions} explicit equality checks passed.`);
-} catch (error) {
-  console.error('Content verification FAILED. The legacy baseline and migrated content must agree.');
-  console.error(error instanceof Error ? error.message : String(error));
-  if (error && typeof error === 'object' && 'actual' in error && 'expected' in error) {
-    console.error('Expected:', JSON.stringify(error.expected));
-    console.error('Actual:  ', JSON.stringify(error.actual));
-  }
-  process.exitCode = 1;
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const result = await validateContent({ root: process.argv[2] ?? defaultRoot });
+    console.log(`Content verified: ${result.publications.length} publications, ${result.research.areas.length} research areas, ${result.teaching.length} teaching entries, ${result.talks.length} talks, ${result.photoEntries.length} photographs.`);
+    console.log(`Verified IDs, reciprocal research references, ${result.links.length} URL fields/links, Preprint arXiv identifiers, and ${result.covers.length} cover sources. Optional empty fields and new records are supported.`);
+  } catch (error) { console.error(`Content validation failed: ${error.message}`); process.exitCode = 1; }
 }

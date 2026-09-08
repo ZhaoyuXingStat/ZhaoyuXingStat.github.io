@@ -1,0 +1,30 @@
+{
+  "name": "Zhaoyu Xing",
+  "chineseName": "邢兆雨",
+  "role": "Robert and Sara Lumpkins Postdoctoral Research Associate",
+  "bio": "Postdoctoral Research Associate",
+  "department": "Department of Applied and Computational Mathematics and Statistics",
+  "university": "University of Notre Dame",
+  "location": "South Bend, IN, U.S.",
+  "email": "zxing@nd.edu",
+  "description": "Robert and Sara Lumpkins Postdoctoral Research Associate",
+  "links": {
+    "website": "https://zhaoyuxingstat.github.io",
+    "scholar": "https://scholar.google.com/citations?user=go6euNkAAAAJ&hl=en&authuser=1",
+    "scholarPublications": "https://scholar.google.com/citations?user=go6euNkAAAAJ&hl=en&oi=ao",
+    "github": "https://github.com/ZhaoyuXingStat",
+    "githubFooter": "http://github.com/ZhaoyuXingStat",
+    "orcid": "https://orcid.org/0009-0002-4344-8684",
+    "researchGate": "https://www.researchgate.net/profile/Zhaoyu-Xing",
+    "photography": "https://zhaoyuxingstat.github.io/photography"
+  },
+  "biographyHtml": "I am currently a Robert and Sara Lumpkins Postdoctoral Research Associate at the University of Notre Dame (ND) in the U.S., within the Department of Applied and Computational Mathematics and Statistics. I received my Ph.D. in Statistics from the Gregory and Paula Chow Institute for Studies in Economics, Xiamen University (XMU) in 2025, where I was advised by <a href=\"https://faculty.xmu.edu.cn/wzhong/zh_CN/index/559037/list/index.htm\" target=\"_blank\" rel=\"noreferrer\">Prof. Wei Zhong</a>. During 2023-2024, I was a visiting researcher at the Australian National University (ANU), College of Business and Economics. I completed my academic master's courses in Mathematical Statistics at Xiamen University, the Wang Yanan Institute for Studies in Economics (WISE) and my Bachelor of Science in Statistics at Xiamen University, the School of Economics.",
+  "researchHtml": "My research focuses on <strong>high-dimensional statistics</strong>, <strong>deep neural networks</strong>, <strong>spatial models</strong>, <strong>tensor factor models</strong>, and <strong>statistical network modeling</strong>, particularly developing novel methodologies that bridge statistical theory with practical problems. I am also interested in interdisciplinary research at the intersection of statistics with machine learning, econometrics, and music.",
+  "interests": [
+    "Statistical Network Modeling",
+    "Network Reconstruction",
+    "Hypernetwork",
+    "Spatial Data Analysis",
+    "High-dimensional Statistics"
+  ]
+}

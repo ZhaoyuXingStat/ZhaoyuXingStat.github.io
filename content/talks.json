@@ -1,0 +1,37 @@
+[
+  {
+    "id": "talk-1",
+    "event": "AI Foundations Symposium",
+    "place": "Notre Dame, U.S.A.",
+    "year": "2026",
+    "url": ""
+  },
+  {
+    "id": "talk-2",
+    "event": "CBE Statistics Seminar",
+    "place": "Canberra, Australia",
+    "year": "2024",
+    "url": ""
+  },
+  {
+    "id": "talk-3",
+    "event": "Summer Research Camp",
+    "place": "Canberra, Australia",
+    "year": "2023",
+    "url": ""
+  },
+  {
+    "id": "talk-4",
+    "event": "The Chinese Association for Applied Statistics",
+    "place": "Kunming, China",
+    "year": "2023",
+    "url": ""
+  },
+  {
+    "id": "talk-5",
+    "event": "The Joint Conference on Statistics and Data Science in China",
+    "place": "Beijing, China",
+    "year": "2023",
+    "url": ""
+  }
+]

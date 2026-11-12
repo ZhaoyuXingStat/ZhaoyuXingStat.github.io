@@ -1,41 +1,17 @@
 {
   "areas": [
     {
-      "id": "network-reconstruction",
-      "title": "Network Reconstruction",
-      "topics": [
-        "Network Reconstruction"
-      ],
-      "summary": "I develop statistical methods for modeling and reconstructing complex networks, with an emphasis on high-dimensional nodal heterogeneity and scalable inference. My work includes **CALMS** {cite:calms} and **PALMS** {cite:palms} for latent network reconstruction, as well as regularized modeling of directed networks with reciprocity and nodal effects {cite:directed-network}. Future work focuses on dynamic and multilayer networks, uncertainty quantification, and network change-point detection.",
-      "publicationIds": [
-        "palms",
-        "calms"
-      ],
-      "cover": ""
-    },
-    {
       "id": "network-modeling",
       "title": "Statistical Network Modeling",
       "topics": [
         "Statistical Network Modeling",
         "Hypernetwork"
       ],
-      "summary": "I study how modern AI models can be integrated with statistically principled inference and interpretation. **NetworkNet** {cite:networknet} combines deep neural networks with statistical network modeling to learn complex nodal heterogeneity while selecting informative attributes. Xing et al. {cite:directed-network} explore how nodal attributes affect the generation of dyadic relationships. Future work explores statistical inference for learned representations, uncertainty quantification, and principled evaluation of large language models.",
+      "summary": "I study how modern AI models can be integrated with statistically principled inference and interpretation. **NetworkNet** {cite:networknet} combines deep neural networks with statistical network modeling to learn complex nodal heterogeneity while selecting informative attributes. Xing et al. {cite:directed-network} explore how nodal attributes affect the generation of dyadic relationships. We also develop a semi-parametric ordered random hypernetwork model with nodal attributes with strong theoretical guarantees. {cite:sorha}",
       "publicationIds": [
+        "sorha",
         "networknet",
         "directed-network"
-      ],
-      "cover": ""
-    },
-    {
-      "id": "spatial",
-      "title": "Spatial Data Analysis",
-      "topics": [
-        "Spatial Data Analysis"
-      ],
-      "summary": "I develop statistical methods for discovering structured heterogeneity in complex spatial systems. **FLAT** {cite:flat} combines adaptive spatial structures with fused regularization to identify heterogeneous regions, with applications to Atlantic thermohaline circulation. Future work includes spatiotemporal modeling, boundary inference, and applications in ocean and climate science.",
-      "publicationIds": [
-        "flat"
       ],
       "cover": ""
     },
@@ -48,6 +24,32 @@
       "summary": "I develop structure-aware methods for high-dimensional statistical learning, particularly for variable selection and unsupervised learning. **GOLFS** {cite:golfs} integrates local manifold geometry and global dependence for feature selection in high-dimensional clustering.",
       "publicationIds": [
         "golfs"
+      ],
+      "cover": ""
+    },
+    {
+      "id": "network-reconstruction",
+      "title": "Network Reconstruction",
+      "topics": [
+        "Network Reconstruction"
+      ],
+      "summary": "I develop statistical methods for modeling and reconstructing complex networks, with an emphasis on high-dimensional nodal heterogeneity and scalable inference. My work includes **CALMS** {cite:calms} and **PALMS** {cite:palms} for latent network reconstruction, as well as regularized modeling of directed networks with reciprocity and nodal effects {cite:directed-network}. Future work focuses on dynamic and multilayer networks, uncertainty quantification {cite:robust-reconstruction}, and network change-point detection.",
+      "publicationIds": [
+        "robust-reconstruction",
+        "palms",
+        "calms"
+      ],
+      "cover": ""
+    },
+    {
+      "id": "spatial",
+      "title": "Spatial Analysis",
+      "topics": [
+        "Spatial Data Analysis"
+      ],
+      "summary": "I develop statistical methods for discovering structured heterogeneity in complex spatial systems. **FLAT** {cite:flat} combines adaptive spatial structures with fused regularization to identify heterogeneous regions, with applications to Atlantic thermohaline circulation. Future work includes spatiotemporal modeling, boundary inference, and applications in ocean and climate science.",
+      "publicationIds": [
+        "flat"
       ],
       "cover": ""
     }

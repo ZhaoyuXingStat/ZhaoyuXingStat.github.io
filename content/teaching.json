@@ -1,5 +1,17 @@
 [
   {
+    "id": "2027-spring-probability-machine-intelligence",
+    "title": "Probability for Machine Intelligence",
+    "term": "01/2027 - 06/2027",
+    "institution": "University of Notre Dame",
+    "code": "",
+    "role": "Lecturer",
+    "level": "Undergraduate",
+    "description": "Probability Theory · Estimation · Statistical Inference · Bayesian Methods · Generative Models",
+    "url": "",
+    "kind": "Course"
+  },
+  {
     "id": "2026-fall-ai",
     "title": "Probability and Statistics for AI",
     "term": "08/2026 - 12/2026",

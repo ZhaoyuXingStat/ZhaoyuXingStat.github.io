@@ -100,7 +100,7 @@ export async function validateContent({ root = defaultRoot } = {}) {
   strings(profile.interests, 'profile.interests');
   const links = [];
   object(profile.links, 'profile.links');
-  for (const name of ['website', 'scholar', 'scholarPublications', 'github', 'githubFooter', 'orcid', 'researchGate', 'photography']) string(profile.links[name], `profile.links.${name}`);
+  for (const name of ['website', 'scholar', 'scholarPublications', 'github', 'githubFooter', 'orcid', 'photography']) string(profile.links[name], `profile.links.${name}`);
   assert.ok(/^https?:\/\//i.test(profile.links.website), 'profile.links.website must be the absolute website URL used for page metadata');
   for (const [name, url] of Object.entries(profile.links)) {
     validateUrl(url, `profile.links.${name}`);
@@ -122,7 +122,7 @@ export async function validateContent({ root = defaultRoot } = {}) {
   for (const pub of publications) {
     const label = `publication "${pub.id}"`;
     for (const field of ['title', 'authors', 'type']) string(pub[field], `${label}.${field}`, true);
-    assert.ok(['Journal', 'Preprint'].includes(pub.type), `${label}.type must be Journal or Preprint`);
+    assert.ok(['Journal', 'Preprint', 'Under Revision'].includes(pub.type), `${label}.type must be Journal, Preprint, or Under Revision`);
     for (const field of ['venue', 'year', 'abstract', 'arxivId']) string(pub[field], `${label}.${field}`);
     link(pub.url, `${label}.url`); cover(pub.cover, `${label}.cover`);
     strings(pub.topicIds, `${label}.topicIds`);

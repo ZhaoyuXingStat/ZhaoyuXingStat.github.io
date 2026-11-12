@@ -7,33 +7,33 @@ import { ResearchSummary } from './components/ResearchSummary';
 import { Icon } from './components/Icons';
 import { useTheme } from './hooks/useTheme';
 
-function Cover({ slug, alt = '', className = '' }: { slug: string; alt?: string; className?: string }) {
+function Cover({ slug, alt = '', className = '', width, height }: { slug: string; alt?: string; className?: string; width?: number; height?: number }) {
   const base = `/generated/research/${slug}`;
-  return <picture className={className}><source type="image/avif" srcSet={`${base}-720.avif 720w, ${base}-1440.avif 1440w`} sizes="(max-width: 760px) 100vw, 50vw" /><img src={`${base}-720.webp`} alt={alt} loading="lazy" width={slug === 'calms-penalties' ? 1652 : 1536} height={slug === 'calms-penalties' ? 468 : 1024} /></picture>;
+  return <picture className={className}><source type="image/avif" srcSet={`${base}-720.avif 720w, ${base}-1440.avif 1440w`} sizes="(max-width: 760px) 100vw, 50vw" /><img src={`${base}-720.webp`} alt={alt} loading="lazy" width={width ?? (slug === 'calms-penalties' ? 1652 : 1536)} height={height ?? (slug === 'calms-penalties' ? 468 : 1024)} /></picture>;
 }
 
 function AuthorLine({ authors }: { authors: string }) {
-  return <p className="publication-authors">{authors.split(/(Xing,? Z\.)/g).map((part, i) => /^Xing,? Z\.$/.test(part) ? <strong key={i}>{part}</strong> : part)}</p>;
+  return <p className="publication-authors">{authors.split(/(Zhaoyu Xing|Xing,? Z\.)/g).map((part, i) => /^(?:Zhaoyu Xing|Xing,? Z\.)$/.test(part) ? <strong key={i}>{part}</strong> : part)}</p>;
 }
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
-  const [query, setQuery] = useState(''); const [type, setType] = useState('All'); const [year, setYear] = useState('All'); const [topic, setTopic] = useState('All');
+  const [query, setQuery] = useState(''); const [year, setYear] = useState('All'); const [topic, setTopic] = useState('All');
   const [highlighted, setHighlighted] = useState(''); const [jumpRequest, setJumpRequest] = useState<{id: string} | null>(null); const highlightTimer = useRef(0);
   const years = [...new Set(publications.map(p => p.year))];
-  const visible = useMemo(() => publications.filter(p => (type === 'All' || p.type === type) && (year === 'All' || p.year === year) && (topic === 'All' || p.topicIds.includes(topic)) && `${p.title} ${p.authors} ${p.venue} ${p.abstract}`.toLowerCase().includes(query.trim().toLowerCase())), [query, type, year, topic]);
-  const reset = () => { setQuery(''); setType('All'); setYear('All'); setTopic('All'); };
+  const visible = useMemo(() => publications.filter(p => (year === 'All' || p.year === year) && (topic === 'All' || p.topicIds.includes(topic)) && `${p.title} ${p.authors} ${p.venue} ${p.abstract}`.toLowerCase().includes(query.trim().toLowerCase())), [query, year, topic]);
+  const reset = () => { setQuery(''); setYear('All'); setTopic('All'); };
   const jumpTo = (id: string) => { reset(); setHighlighted(id); setJumpRequest({ id }); };
   useEffect(() => { if (!jumpRequest) return; const item = document.getElementById(`pub-${jumpRequest.id}`); item?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); item?.focus({ preventScroll: true }); history.replaceState(null, '', `#pub-${jumpRequest.id}`); window.clearTimeout(highlightTimer.current); highlightTimer.current = window.setTimeout(() => setHighlighted(''), 3500); }, [jumpRequest]);
   useEffect(() => { const id = location.hash.replace(/^#pub-/, ''); if (publications.some(p => p.id === id)) jumpTo(id); return () => window.clearTimeout(highlightTimer.current); }, []);
-  const filterTopic = (id: string) => { setTopic(id); setType('All'); setYear('All'); setQuery(''); document.getElementById('publications')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
-  const renderPublication = (pub: Publication) => <article key={pub.id} id={`pub-${pub.id}`} className={`publication ${highlighted === pub.id ? 'is-highlighted' : ''}`} tabIndex={-1}>
-    <div className="publication-text"><h3><span className="publication-number">{publications.length - publications.findIndex(p => p.id === pub.id)}.</span> {pub.url ? <a href={pub.url} target="_blank" rel="noreferrer">{pub.title}</a> : pub.title}</h3>
+  const filterTopic = (id: string) => { setTopic(id); setYear('All'); setQuery(''); document.getElementById('publications')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const renderPublication = (pub: Publication & { coverWidth?: number; coverHeight?: number }) => <article key={pub.id} id={`pub-${pub.id}`} className={`publication ${highlighted === pub.id ? 'is-highlighted' : ''}`} tabIndex={-1}>
+    <div className="publication-text"><h3><span className="publication-number">{publications.findIndex(p => p.id === pub.id) + 1}.</span> {pub.url ? <a href={pub.url} target="_blank" rel="noreferrer">{pub.title}</a> : pub.title}</h3>
       <AuthorLine authors={pub.authors} />
-      <div className="publication-meta"><span className={`status-badge ${pub.type.toLowerCase()}`}>{pub.type}</span><span className="venue">{pub.venue}</span><span>{pub.year}</span></div>
+      <div className="publication-meta"><span className={`status-badge ${pub.type.toLowerCase().replace(/\s+/g, '-')}`}>{pub.type === 'Under Revision' ? 'Under Revision.' : pub.type}</span>{pub.venue.replace(/[.\s]/g, '').toLowerCase() !== pub.type.replace(/[.\s]/g, '').toLowerCase() && <span className="venue">{pub.venue}</span>}<span>{pub.year}</span></div>
       <div className="publication-bottom"><div className="publication-topics">{pub.topicIds.map(id => { const area = research.areas.find(a => a.id === id); return area ? <button key={id} type="button" onClick={() => filterTopic(id)}>{area.title}</button> : null; })}</div>{pub.url && <a className="paper-link" href={pub.url} target="_blank" rel="noreferrer"><Icon name="arrow" />{pub.type === 'Preprint' ? 'arXiv' : 'Article'}</a>}</div>
       {pub.abstract && <details className="abstract"><summary>Overview</summary><p>{pub.abstract}</p></details>}
-    </div>{pub.cover && <div className="publication-cover"><a href={`/generated/research/${pub.cover}-1440.webp`} target="_blank" rel="noreferrer" aria-label={`View figure for ${pub.title}`}><Cover slug={pub.cover} alt={pub.coverAlt} /></a></div>}
+    </div>{pub.cover && <div className="publication-cover"><a href={`/generated/research/${pub.cover}-1440.webp`} target="_blank" rel="noreferrer" aria-label={`View figure for ${pub.title}`}><Cover slug={pub.cover} alt={pub.coverAlt} width={pub.coverWidth} height={pub.coverHeight} /></a></div>}
   </article>;
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a><Navigation theme={theme} onThemeToggle={toggleTheme} />
@@ -41,14 +41,14 @@ export default function App() {
       <section className="about-section" id="about"><HeroMotif /><div className="site-width"><div className="about-copy">
         <div className="profile-heading"><picture className="avatar"><source type="image/avif" srcSet="/generated/profile/zhaoyu-xing-480.avif" /><img src="/generated/profile/zhaoyu-xing-480.webp" alt="Zhaoyu Xing" width="480" height="480" {...{fetchpriority:'high'}} /></picture><div><h1>{profile.name}<span>{profile.chineseName}</span></h1><p className="profile-role"><Icon name="briefcase" />{profile.role}</p><p className="profile-university"><Icon name="map" />{profile.university}</p></div></div>
         <p className="biography" dangerouslySetInnerHTML={{ __html: profile.biographyHtml }} />
-        <div className="social-links"><a href={profile.links.scholar} target="_blank" rel="noreferrer"><Icon name="scholar" />Google Scholar</a><a href={profile.links.github} target="_blank" rel="noreferrer"><Icon name="github" />GitHub</a><a href={`mailto:${profile.email}`}><Icon name="mail" />Email</a><a href={profile.links.orcid} target="_blank" rel="noreferrer">ORCID</a><a href={profile.links.researchGate} target="_blank" rel="noreferrer">ResearchGate</a></div>
+        <div className="social-links"><a href={profile.links.scholar} target="_blank" rel="noreferrer"><Icon name="scholar" />Google Scholar</a><a href={profile.links.github} target="_blank" rel="noreferrer"><Icon name="github" />GitHub</a><a href={`mailto:${profile.email}`}><Icon name="mail" />Email</a><a href={profile.links.orcid} target="_blank" rel="noreferrer">ORCID</a></div>
         <div className="research-interests"><h2>Research Interests</h2><p>{profile.interests.join(' · ')}</p></div>
       </div></div></section>
       <section className="academic-section" id="research"><div className="site-width"><div className="section-heading"><h2>Research</h2><a href="#publications">See full list in Publications <Icon name="arrow" /></a></div><p className="research-intro" dangerouslySetInnerHTML={{ __html: profile.researchHtml }} />
         <div className="research-grid">{research.areas.map(area => <article key={area.id} className="research-card"><h3>{area.title}</h3><p><ResearchSummary text={area.summary} onCitation={jumpTo} /></p></article>)}</div>
       </div></section>
       <section className="academic-section publication-section" id="publications"><div className="site-width"><div className="section-heading"><h2>Publications</h2><a href={profile.links.scholarPublications} target="_blank" rel="noreferrer">Google Scholar <Icon name="arrow" /></a></div>
-        <div className="publication-filters"><div className="filter-row"><div className="filter-group" role="group" aria-label="Publication type">{['All', 'Journal', 'Preprint'].map(item => <button key={item} type="button" aria-pressed={type === item} onClick={() => setType(item)}>{item}<span>{item === 'All' ? publications.length : publications.filter(p => p.type === item).length}</span></button>)}</div><div className="filter-group" role="group" aria-label="Publication year">{['All', ...years].map(item => <button key={item} type="button" aria-pressed={year === item} onClick={() => setYear(item)}>{item === 'All' ? 'All years' : item}</button>)}</div></div>
+        <div className="publication-filters"><div className="filter-row"><div className="filter-group" role="group" aria-label="Publication year">{['All', ...years].map(item => <button key={item} type="button" aria-pressed={year === item} onClick={() => setYear(item)}>{item === 'All' ? 'All years' : item}</button>)}</div></div>
           <div className="filter-row"><label className="topic-select"><span>Research area</span><select aria-label="Research area" value={topic} onChange={e => setTopic(e.target.value)}><option value="All">All topics</option>{research.areas.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}</select></label><label className="publication-search"><span className="sr-only">Search publications</span><input type="search" placeholder="Search titles, authors, or keywords" value={query} onChange={e => setQuery(e.target.value)} /></label><button className="reset-button" type="button" onClick={reset}>Reset</button></div>
         </div><p className="result-count" role="status">{visible.length} of {publications.length} publications</p><div className="publication-list">{visible.map(renderPublication)}</div>{!visible.length && <p className="empty-state">No publications match these filters. <button type="button" onClick={reset}>Show all publications</button></p>}
       </div></section>

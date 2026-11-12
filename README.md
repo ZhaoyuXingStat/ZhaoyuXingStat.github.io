@@ -1,15 +1,15 @@
-# Zhaoyu Xing · 个人主页 V3
+# Zhaoyu Xing · 个人主页 V4
 
-学术主页与摄影画廊共用一个可编辑项目：`/` 和 `/photography/`。现有 V2 文件未改动。本地 V3 已完成；远程仓库及 Pages 设置未改动。
+学术主页与摄影画廊共用一个可编辑项目：`/` 和 `/photography/`。V4 基于已核实的最新 V3 源码更新；原交付文件保留。本次尚未推送远程仓库或修改 Pages 设置。
 
-先看 [更新已上线网站](docs/更新已上线网站.md)，画廊切换与日常上传见 [画廊更新指南](docs/画廊更新指南.md)。已有的独立 `photography` 仓库仍在发布旧版画廊；只更新主页源码不会自动停用它。
+先看 [更新已上线网站](docs/更新已上线网站.md)，画廊日常上传见 [画廊更新指南](docs/画廊更新指南.md)。2026-11-11 已核实：线上画廊已使用主页仓库中的新版代码，独立 `photography` 仓库未启用 Pages。
 
 | 内容 | 编辑位置 |
 | --- | --- |
 | 个人介绍、职位、邮箱 | `content/profile.json` |
 | 四个研究方向与正文引用 | `content/research.json` |
 | 论文信息、摘要原文、配图 | `content/publications.json` |
-| 9 门课程与课程内容 | `content/teaching.json` |
+| 10 门课程与课程内容 | `content/teaching.json` |
 | 学术报告 | `content/talks.json` |
 | 全部照片 | `content/photos/` |
 | 主页精选照片及顺序 | `content/photography.json` |
@@ -32,4 +32,4 @@ npm run preview
 
 上传源码时保留现有仓库 `.git`，把本目录里面的项目文件放到仓库根目录，包含 `.github`、`.gitignore` 和 `public/.nojekyll`。不要把 ZIP、外层交付目录、`node_modules`、`dist` 或生成的图片提交成源码。
 
-交付根目录的“启动V3预览.command”可在 Mac 上启动已构建网页，不需要 npm 安装。直接双击网页 `index.html` 无法正确预览 React 网站。
+交付根目录的“启动V4预览.command”可在 Mac 上启动已构建网页，不需要 npm 安装。直接双击网页 `index.html` 无法正确预览 React 网站。

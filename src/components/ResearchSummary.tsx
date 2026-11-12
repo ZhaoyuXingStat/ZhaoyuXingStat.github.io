@@ -7,9 +7,9 @@ export function ResearchSummary({ text, onCitation }: { text: string; onCitation
     if (!citation) return part;
     const publication = publications.find(p => p.id === citation[1]);
     if (!publication) return null;
-    return <a key={index} className="inline-citation" href={`#pub-${publication.id}`} title={publication.title} aria-label={`Reference ${publications.length - publications.indexOf(publication)}: ${publication.title}`} onClick={event => {
+    return <a key={index} className="inline-citation" href={`#pub-${publication.id}`} title={publication.title} aria-label={`Reference ${publications.indexOf(publication) + 1}: ${publication.title}`} onClick={event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault(); onCitation(publication.id);
-    }}>[{publications.length - publications.indexOf(publication)}]</a>;
+    }}>[{publications.indexOf(publication) + 1}]</a>;
   })}</>;
 }

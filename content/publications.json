@@ -1,5 +1,41 @@
 [
   {
+    "id": "sorha",
+    "title": "SORHA: Semi-parametric Ordered Random Hypernetwork with Attributes",
+    "authors": "Zhaoyu Xing, Yuefeng Han, Xiufan Yu",
+    "venue": "Under Revision.",
+    "year": "2026+",
+    "type": "Under Revision",
+    "arxivId": "",
+    "url": "",
+    "topicIds": [
+      "network-modeling"
+    ],
+    "cover": "sorha-structure",
+    "abstract": "Higher-order interactions are increasingly prevalent in complex relational data, yet developing a unified statistical framework for multiple weighted, ordered random hypernetworks with high-dimensional nodal attributes remains an open challenge. To address this critical gap, we develop a semi-parametric model for ordered random hypernetworks with nodal attributes, with strong theoretical guarantees. Specifically, we formulate the hypernetwork generating process via a Tucker low-rank decomposition, where the factor loading matrices are partially explained by unknown smooth functions of nodal covariates estimated via sieve approximation. For model fitting, we develop sieve-projected gradient algorithms for both single and joint estimation. Theoretically, we establish the convergence and non-asymptotic error bounds for both single and joint estimations under mild conditions. We develop the single-network minimax lower bounds, and further characterize the strict improvement with higher-order hypernetworks assisted joint estimation. Furthermore, for applications with Bernoulli, Poisson, and Beta hypernetworks, we develop initialization procedures for both single and joint estimation, prove finite-sample initialization bounds, and derive family-specific guarantees with explicit error bounds. Comprehensive simulations corroborate our theoretical results and demonstrate the algorithmic effectiveness.",
+    "coverAlt": "SORHA joint hypernetwork model with a Tucker decomposition and shared nodal factors.",
+    "coverWidth": 2720,
+    "coverHeight": 838
+  },
+  {
+    "id": "robust-reconstruction",
+    "title": "Robust Reconstruction of Latent Networks from Noisy Dynamics",
+    "authors": "Zhaoyu Xing",
+    "venue": "Under Revision.",
+    "year": "2026+",
+    "type": "Under Revision",
+    "arxivId": "",
+    "url": "",
+    "topicIds": [
+      "network-reconstruction"
+    ],
+    "cover": "robust-reconstruction-morandi",
+    "abstract": "Reconstructing latent network topology from noisy dynamical observations is a fundamental inverse problem, yet existing methods rely on least-squares objectives that are sensitive to heavy-tailed errors and outliers. We propose a statistically principled, robust framework for inferring latent network structures from noisy dynamics that integrates a quantile-based objective with a novel adaptive multi-directional regularization. The resulting network estimator simultaneously achieves robustness against non-Gaussian disturbances and accurate network reconstruction while shrinking coefficients toward the discrete states. To fully guarantee interpretable reconstructions required under specific physical validity, a constrained variant is further developed. Theoretically, we establish √n-consistency and oracle properties—including reconstruction consistency and asymptotic normality—for both the unconstrained estimator and a constrained modification. A BIC-type criterion is further developed for data-driven tuning parameter selection with guaranteed selection consistency. Comprehensive simulations under heavy-tailed noise and empirical applications to evolutionary game experiments and synchronization systems demonstrate substantial gains in accuracy and stability over existing approaches.",
+    "coverAlt": "Conceptual illustration of robust latent network reconstruction from noisy dynamical observations.",
+    "coverWidth": 1536,
+    "coverHeight": 1024
+  },
+  {
     "id": "networknet",
     "title": "NetworkNet: A Deep Neural Network Approach for Random Networks with Sparse Nodal Attributes and Complex Nodal Heterogeneity",
     "authors": "Xing Z., Yu X.",

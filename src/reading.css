@@ -1,0 +1,196 @@
+/* Keep the body in Inter, with book-style display type for the page and section titles. */
+:root {
+  --display: Georgia, 'Times New Roman', serif;
+  --brass: #93642d;
+  --rule: color-mix(in srgb, var(--line) 85%, var(--accent));
+}
+:root[data-theme="dark"] { --brass: #ddb379 }
+.academic-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--read, 0));
+  pointer-events: none;
+}
+.academic-links a { position: relative }
+.academic-links a::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--brass);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s ease;
+}
+.academic-links a:is([aria-current], :hover)::after { transform: scaleX(1) }
+.about-section { padding-block: clamp(60px, 7vw, 106px) clamp(56px, 6vw, 88px) }
+.profile-heading h1, .section-heading h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+.profile-heading h1 { font-size: clamp(46px, 4.2vw, 66px); margin-bottom: 18px }
+.profile-heading h1 span {
+  display: inline-block;
+  margin: 0 0 0 .8em;
+  font: 400 .44em/1.35 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
+  letter-spacing: .1em;
+  color: var(--muted);
+  vertical-align: .13em;
+}
+.profile-heading { gap: 30px; margin-bottom: 34px }
+.profile-role { font-size: 17px }
+.avatar img { border: 3px solid var(--paper); outline: 1px solid var(--rule); outline-offset: 3px }
+.biography a, .research-intro a {
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 64%, transparent);
+}
+.biography a:hover, .research-intro a:hover { text-decoration-color: currentColor }
+.social-links a { border-radius: 5px }
+.research-interests h2 { color: var(--accent); font-size: 12px; letter-spacing: .12em }
+.research-interests p { text-wrap: pretty }
+@media (min-width: 881px) {
+  .about-copy { max-width: 63.5% }
+  .hero-motif {
+    --depth: 0;
+    width: min(34vw, 461px);
+    height: auto;
+    aspect-ratio: 1;
+    left: calc(50% + min(13.5vw, 170px));
+    top: 49%;
+    transform: translateY(-50%);
+    opacity: .96;
+    pointer-events: none;
+    color: var(--accent);
+  }
+  .graph-frame, .graph-field { transform-origin: center; transform-box: view-box }
+  .community-0 { color: #346d68 }
+  .community-1 { color: #945523 }
+  .community-2 { color: #395c7e }
+  [data-theme="dark"] .community-0 { color: #91cfbf }
+  [data-theme="dark"] .community-1 { color: #edb580 }
+  [data-theme="dark"] .community-2 { color: #a3c4ed }
+  .graph-arc { stroke: var(--brass); opacity: .85 }
+  .graph-trace { stroke: var(--brass); opacity: .65 }
+}
+@media (min-width: 881px) and (max-width: 1140px) {
+  .avatar { width: 122px; height: 122px }
+  .profile-heading { gap: 22px }
+  .profile-heading h1 { font-size: 40px }
+  .profile-role, .profile-university { font-size: 15px }
+  .hero-motif { left: 64%; width: 35vw }
+}
+.section-heading { align-items: center; gap: clamp(16px, 2.4vw, 40px); margin-bottom: 32px }
+.section-heading h2 { font-size: clamp(35px, 3.35vw, 49px); text-wrap: balance }
+.section-heading::after {
+  content: "";
+  flex: 1;
+  align-self: center;
+  height: 1px;
+  background: linear-gradient(to right, var(--brass) 0 46px, var(--rule) 46px);
+  transform-origin: 0 50%;
+}
+.section-heading > a { order: 1; color: var(--accent); font-weight: 500 }
+.section-heading > a svg, .paper-link svg { transition: transform .24s ease }
+.section-heading > a:hover svg, .paper-link:hover svg { transform: translate(2px,-2px) }
+.research-card, .teaching-card { border-radius: 6px }
+.research-card { background: color-mix(in srgb, var(--card) 68%, var(--paper)) }
+.publication-list { gap: 36px }
+.publication { position: relative }
+.publication::before {
+  content: "";
+  position: absolute;
+  width: 2px;
+  left: -2px;
+  top: 0;
+  height: 28px;
+  background: var(--accent);
+}
+.publication-cover picture, .featured-photo picture { border-radius: 4px }
+.featured-photo[data-photo="2026-university-of-notre-dame-01"] img { object-position: center 68% }
+.featured-photo[data-photo="2026-new-york-01"] img { object-position: center 56% }
+.photography-card.gallery-card picture { border-radius: 2px }
+.photography-card.gallery-card:hover img { opacity: 1 }
+.photography-caption strong, .featured-photo strong { font-size: 14px; font-weight: 550 }
+.photography-caption > span, .featured-photo figcaption span { font-size: 12px }
+@media (max-width: 880px) {
+  .academic-links a::after, .hero-motif { display: none }
+  .about-section { padding-block: 54px }
+  .profile-heading { gap: 24px }
+  .profile-heading h1 { font-size: clamp(36px, 6vw, 46px) }
+}
+@media (max-width: 600px) {
+  .about-section { padding: 42px 0 44px }
+  .profile-heading { gap: 18px; margin-bottom: 24px; align-items: center }
+  .profile-heading h1 { font-size: clamp(28px, 8.6vw, 38px); margin-bottom: 10px }
+  .profile-heading h1 span { display: block; margin: 5px 0 0; font-size: 18px }
+  .profile-university, .profile-role { font-size: 13px }
+  .profile-university svg, .profile-role svg { width: 14px; height: 14px; margin-top: 2px }
+  .section-heading h2 { font-size: clamp(29px, 8.4vw, 37px) }
+  .section-heading { gap: 10px; margin-bottom: 22px }
+  .section-heading > a { max-width: 115px; flex-shrink: 0 }
+  .section-heading > a svg { width: 14px }
+  .research-interests h2 { font-size: 11px }
+  .featured-photo strong { font-size: 12px }
+  .featured-photo figcaption span { font-size: 11px }
+  .publication-list { gap: 28px }
+}
+@media (max-width: 359px) {
+  .nav-inner { width: calc(100% - 24px) }
+  .site-name { font-size: 13px }
+  .site-name span { font-size: 11px }
+  .profile-heading .avatar { width: 72px; height: 72px }
+  .profile-heading { gap: 14px }
+  .section-heading > a { max-width: 104px }
+}
+@keyframes rise {
+  from { opacity: .28; translate: 0 19px }
+  to { opacity: 1; translate: 0 0 }
+}
+@keyframes draw-rule {
+  from { transform: scaleX(.05) }
+  to { transform: scaleX(1) }
+}
+@keyframes expose {
+  from { clip-path: inset(0 0 15%); opacity: .44 }
+  to { clip-path: inset(0); opacity: 1 }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hero-motif { transform: translateY(calc(-50% + 120px * var(--depth))) }
+  .graph-frame { transform: rotate(calc(39deg * var(--depth))) }
+  .graph-field { transform: rotate(calc(-19deg * var(--depth))) scale(calc(1 + .12 * var(--depth))) }
+  .graph-trace { stroke-dashoffset: calc(1 - 2.1 * var(--depth)) }
+  .profile-heading, .biography, .social-links, .research-interests,
+  .entered:is(.section-heading, .research-intro, .research-card, .publication, .teaching-card, .talk-list article):not(:focus-within, .is-highlighted, :target),
+  .entered:is(.featured-photo, .gallery-card):not(:focus-visible) :is(figcaption, .photography-caption) {
+    animation: rise .64s cubic-bezier(.2,.7,.18,1) backwards;
+  }
+  .biography, .entered.research-intro { animation-delay: .06s }
+  .social-links { animation-delay: .12s }
+  .research-interests { animation-delay: .16s }
+  .section-heading.entered::after { animation: draw-rule 1.05s cubic-bezier(.16,.7,.18,1) backwards }
+  .entered:is(.featured-photo, .gallery-card):not(:focus-visible) picture {
+    animation: expose .72s cubic-bezier(.19,.75,.18,1) backwards;
+  }
+  .gallery-card picture img { transition: scale .65s cubic-bezier(.16,.65,.25,1) }
+  @media (hover: hover) {
+    .gallery-card:hover picture img { scale: 1.025 }
+  }
+  @media (min-width: 601px) {
+    .entered:is(.teaching-card, .research-card):nth-child(even) { animation-delay: .08s }
+    .featured-photo.entered:nth-child(2) picture { animation-delay: .055s }
+    .featured-photo.entered:nth-child(3) picture { animation-delay: .11s }
+    .featured-photo.entered:nth-child(4) picture { animation-delay: .165s }
+  }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .academic-header::after { display: none }
+  .research-card:hover, .featured-photo:hover img, .section-heading > a:hover svg,
+  .paper-link:hover svg { transform: none }
+}

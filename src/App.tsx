@@ -1,3 +1,4 @@
+import { useScrollReveal } from './hooks/useScrollReveal';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { profile, publications, research, teaching, talks, type Publication } from './data/site';
 import { Navigation } from './components/Navigation';
@@ -17,6 +18,7 @@ function AuthorLine({ authors }: { authors: string }) {
 }
 
 export default function App() {
+  useScrollReveal();
   const { theme, toggleTheme } = useTheme();
   const [query, setQuery] = useState(''); const [year, setYear] = useState('All'); const [topic, setTopic] = useState('All');
   const [highlighted, setHighlighted] = useState(''); const [jumpRequest, setJumpRequest] = useState<{id: string} | null>(null); const highlightTimer = useRef(0);

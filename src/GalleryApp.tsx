@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import { useScrollReveal } from './hooks/useScrollReveal';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { Icon } from './components/Icons';
 import { PhotoPicture } from './components/PhotoPicture';
 import { loadPhotos, type Photo } from './data/photos';
@@ -11,6 +12,48 @@ function readHash() {
   } catch {
     return '';
   }
+}
+
+function usePhotoGrid(visible: Photo[]) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const grid = ref.current;
+    if (!grid || !visible.length || typeof ResizeObserver === 'undefined' || !CSS.supports('grid-column', 'min(1, 2)')) return;
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.photography-card'));
+
+    // Keep the DOM, tab order and lightbox in chronological order. The offsets
+    // belong to the buttons, independently of motion on the images and captions.
+    const layout = () => {
+      const style = getComputedStyle(grid);
+      const columns = Number(style.getPropertyValue('--photo-columns'));
+      if (columns <= 1) {
+        delete grid.dataset.packed;
+        return;
+      }
+      const gap = parseFloat(style.rowGap);
+      const heights = cards.map(card => card.getBoundingClientRect().height);
+      const bottoms = Array<number>(columns).fill(0);
+      cards.forEach((card, index) => {
+        const top = Math.min(...bottoms);
+        const column = bottoms.indexOf(top);
+        card.style.setProperty('--photo-column', String(column + 1));
+        card.style.setProperty('--photo-top', `${top}px`);
+        bottoms[column] = top + heights[index] + gap;
+      });
+      grid.dataset.packed = '';
+    };
+
+    layout();
+    const observer = new ResizeObserver(layout);
+    cards.forEach(card => observer.observe(card));
+    window.addEventListener('resize', layout);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', layout);
+      delete grid.dataset.packed;
+    };
+  }, [visible]);
+  return ref;
 }
 
 function PhotoLightbox({ photo, index, count, onClose, onStep }: { photo: Photo; index: number; count: number; onClose: () => void; onStep: (direction: number) => void }) {
@@ -92,6 +135,7 @@ function PhotoLightbox({ photo, index, count, onClose, onStep }: { photo: Photo;
 }
 
 export default function GalleryApp() {
+  useScrollReveal();
   const { theme, toggleTheme } = useTheme();
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -142,6 +186,7 @@ export default function GalleryApp() {
 
   const years = useMemo(() => ['All', ...Array.from(new Set(photos.map((photo) => photo.year).filter(Boolean))).sort((a, b) => b.localeCompare(a))], [photos]);
   const visible = useMemo(() => photos.filter((photo) => year === 'All' || photo.year === year), [photos, year]);
+  const gridRef = usePhotoGrid(visible);
   const selectedIndex = selectedId ? visible.findIndex((photo) => photo.id === selectedId) : -1;
   const selected = selectedIndex >= 0 ? visible[selectedIndex] : null;
   const isOpen = Boolean(selected);
@@ -198,9 +243,9 @@ export default function GalleryApp() {
             <p className="photo-sr-only" role="status">{status === 'ready' ? `${visible.length} photographs shown${year === 'All' ? '' : ` from ${year}`}.` : ''}</p>
             {status === 'loading' && <p className="photography-status" role="status">Loading photographs…</p>}
             {status === 'error' && <div className="photography-status" role="alert">The photographs could not be loaded. <button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button></div>}
-            <div className="photography-grid" id="gallery-grid" tabIndex={-1} aria-busy={status === 'loading'}>
+            <div ref={gridRef} className="photography-grid" id="gallery-grid" tabIndex={-1} aria-busy={status === 'loading'}>
               {status === 'ready' && visible.map((photo, index) => (
-                <button key={photo.id} className="gallery-card photography-card" type="button" onClick={() => openPhoto(photo)} aria-haspopup="dialog" aria-label={`View ${photo.title}${photo.caption ? `, ${photo.caption}` : ''}`}>
+                <button key={photo.id} className="gallery-card photography-card" type="button" onClick={() => openPhoto(photo)} aria-description={photo.alt} aria-haspopup="dialog" aria-label={`View ${photo.title}${photo.caption ? `, ${photo.caption}` : ''}`}>
                   <PhotoPicture photo={photo} eager={index < 3} sizes="(max-width: 600px) 92vw, (max-width: 900px) 44vw, 30vw" />
                   <span className="photography-caption"><strong>{photo.title}</strong><span>{photo.caption}</span></span>
                 </button>

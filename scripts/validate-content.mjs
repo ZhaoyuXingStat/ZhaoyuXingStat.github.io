@@ -202,6 +202,15 @@ export async function validateContent({ root = defaultRoot } = {}) {
   strings(photography.featuredIds, 'photography.featuredIds');
   assert.ok(photography.featuredIds.length <= 6, 'Choose at most six homepage photographs');
   for (const id of photography.featuredIds) assert.ok(photoIds.has(id), `Homepage photograph "${id}" does not exist; update content/photography.json when removing a featured photo`);
+  if (photography.alt !== undefined) {
+    object(photography.alt, 'photography.alt');
+    for (const [id, description] of Object.entries(photography.alt)) {
+      string(description, `photography.alt.${id}`, true);
+    }
+  }
+  for (const entry of photoEntries) {
+    entry.alt = photography.alt?.[entry.id] ?? `${entry.title}${entry.caption ? ` — ${entry.caption}` : ''}`;
+  }
   photoEntries.sort(comparePhotos);
   return { root, profile, publications, research, teaching, talks, covers: [...covers], links, photoEntries };
 }

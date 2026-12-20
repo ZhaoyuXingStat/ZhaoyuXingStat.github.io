@@ -17,11 +17,43 @@ export function Navigation({ theme, onThemeToggle }: { theme: 'light' | 'dark'; 
     if (open) nav.current?.querySelector<HTMLAnchorElement>('.academic-links a')?.focus();
   }, [open]);
   useEffect(() => {
+    const sections = items.map(([, href]) => document.querySelector<HTMLElement>(href));
+    const header = nav.current?.parentElement;
+    const drawing = document.querySelector<SVGSVGElement>('.hero-motif');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
-    const update = () => { let active = '#about'; for (const [, href] of items) if ((document.querySelector(href)?.getBoundingClientRect().top ?? Infinity) <= 180) active = href; setCurrent(active); frame = 0; };
+    let previousDepth = -1;
+    const update = () => {
+      frame = 0;
+      const range = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      const y = Math.max(0, window.scrollY);
+      const progress = Math.min(1, y / range);
+      const depth = reduce.matches ? 0 : Math.min(1, y / (sections[0]?.offsetHeight || 640));
+      let active = '#about';
+      sections.forEach((section, i) => {
+        if (section && section.getBoundingClientRect().top <= 150) active = items[i][1];
+      });
+      setCurrent(y >= range - 2 ? '#photograph' : active);
+      header?.style.setProperty('--read', progress.toFixed(5));
+      if (drawing && previousDepth !== depth) {
+        drawing.style.setProperty('--depth', depth.toFixed(4));
+        previousDepth = depth;
+      }
+    };
     const scroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    window.addEventListener('scroll', scroll, { passive: true }); update();
-    return () => { window.removeEventListener('scroll', scroll); cancelAnimationFrame(frame); };
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(scroll);
+    resize?.observe(document.body);
+    window.addEventListener('scroll', scroll, { passive: true });
+    window.addEventListener('resize', scroll);
+    reduce.addEventListener('change', scroll);
+    update();
+    return () => {
+      window.removeEventListener('scroll', scroll);
+      window.removeEventListener('resize', scroll);
+      reduce.removeEventListener('change', scroll);
+      resize?.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, []);
   const navigate = (href: string) => { setOpen(false); setCurrent(href); const section = document.querySelector<HTMLElement>(href); if (section) { section.tabIndex = -1; requestAnimationFrame(() => section.focus({ preventScroll: true })); } };
   return <header className="academic-header"><nav className="site-width nav-inner" aria-label="Primary navigation" ref={nav}>

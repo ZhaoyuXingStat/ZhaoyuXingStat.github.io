@@ -15,7 +15,7 @@ export function FeaturedPhotos() {
   }, []);
   return <section className="academic-section photograph-section" id="photograph"><div className="site-width">
     <div className="section-heading"><h2>Photograph</h2><a href="/photography/">View full gallery <Icon name="arrow" /></a></div>
-    <div className="featured-photos">{photos.map(photo => <a className="featured-photo" key={photo.id} href={`/photography/#${encodeURIComponent(photo.id)}`} aria-label={`View ${photo.title}, ${photo.caption} in the gallery`}>
+    <div className="featured-photos">{photos.map(photo => <a className="featured-photo" key={photo.id} href={`/photography/#${encodeURIComponent(photo.id)}`} aria-label={`View ${photo.title}, ${photo.caption} in the gallery`} aria-description={photo.alt} data-photo={photo.id}>
       <figure><PhotoPicture photo={photo} sizes="(max-width: 600px) 44vw, 24vw" /><figcaption><strong>{photo.title}</strong><span>{photo.caption}</span></figcaption></figure>
     </a>)}</div>
   </div></section>;

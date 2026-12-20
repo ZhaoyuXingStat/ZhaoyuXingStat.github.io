@@ -30,8 +30,21 @@
 .photography-years.year-filters button { padding: 5px 12px; min-height: 34px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--photo-muted); cursor: pointer; font-size: 12px; }
 .photography-years.year-filters button:hover { border-color: var(--photo-line); color: var(--photo-ink); }
 .photography-years.year-filters button[aria-pressed="true"] { border-color: var(--photo-line); color: var(--photo-ink); background: color-mix(in srgb, var(--photo-ink) 5%, transparent); }
-.photography-grid { columns: 3; column-gap: 26px; }
-.photography-card.gallery-card { position: static; display: inline-block; width: 100%; height: auto; margin: 0 0 30px; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; aspect-ratio: auto; break-inside: avoid; vertical-align: top; text-align: left; cursor: zoom-in; box-shadow: none; }
+.photography-grid {
+  --photo-columns: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--photo-columns), minmax(0, 1fr));
+  align-items: start;
+  gap: 30px 26px;
+}
+.photography-card.gallery-card { display: block; min-width: 0; width: 100%; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; text-align: left; cursor: zoom-in; box-shadow: none; }
+/* One shared row grows to fit the tallest column. Before measurement, or
+   without ResizeObserver, ordinary grid rows keep every photograph readable. */
+.photography-grid[data-packed] .photography-card {
+  grid-row: 1;
+  grid-column: min(var(--photo-column), var(--photo-columns));
+  margin-top: var(--photo-top);
+}
 .photography-card.gallery-card::after { content: none; }
 .photography-card.gallery-card picture { display: block; width: 100%; height: auto; overflow: hidden; background: var(--photo-line); }
 .photography-card.gallery-card img { display: block; width: 100%; height: auto; object-fit: contain; transform: none; filter: none; transition: opacity 160ms ease; }
@@ -67,7 +80,7 @@
 .photo-lightbox.lightbox .lightbox-step--previous svg { transform: rotate(180deg); }
 .photo-lightbox.lightbox .lightbox-step--next { right: 16px; }
 @media (max-width: 900px) {
-  .photography-grid { columns: 2; }
+  .photography-grid { --photo-columns: 2; }
   .photography-nav, .photography-main, .photography-footer { width: calc(100% - 44px); }
 }
 @media (max-width: 600px) {
@@ -81,8 +94,7 @@
   .photography-toolbar { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 24px; }
   .photography-years.year-filters { gap: 2px; width: 100%; }
   .photography-years.year-filters button { flex: 1; padding-inline: 9px; min-height: 40px; }
-  .photography-grid { columns: 1; }
-  .photography-card.gallery-card { margin-bottom: 28px; }
+  .photography-grid { --photo-columns: 1; row-gap: 28px; }
   .photo-lightbox.lightbox { padding: max(72px,env(safe-area-inset-top)) 12px max(82px,env(safe-area-inset-bottom)); }
   .photo-lightbox.lightbox .lightbox-step { top: auto; bottom: max(18px,env(safe-area-inset-bottom)); }
   .photo-lightbox.lightbox figcaption { padding-inline: 0; }

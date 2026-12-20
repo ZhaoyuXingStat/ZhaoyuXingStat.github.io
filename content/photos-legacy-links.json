@@ -1,9 +1,4 @@
 {
-  "2025__Chicago__01__2025.jpg": {
-    "id": "chicago-1",
-    "fullHref": "/photography/assets/images/fulls/Chicago-1.jpg",
-    "sourceFilename": "Chicago-1.jpg"
-  },
   "2025__Chicago__02__2025.jpg": {
     "id": "chicago-2",
     "fullHref": "/photography/assets/images/fulls/Chicago-2.jpg",
@@ -39,11 +34,6 @@
     "fullHref": "/photography/assets/images/fulls/ND-1.jpg",
     "sourceFilename": "ND-1.jpg"
   },
-  "2025__University-of-Notre-Dame__03__2025, The Main Building.jpg": {
-    "id": "nd-2",
-    "fullHref": "/photography/assets/images/fulls/ND-2.jpg",
-    "sourceFilename": "ND-2.jpg"
-  },
   "2025__University-of-Notre-Dame__04__2025.jpg": {
     "id": "nd-3",
     "fullHref": "/photography/assets/images/fulls/ND-3.jpg",
@@ -58,11 +48,6 @@
     "id": "nd-5",
     "fullHref": "/photography/assets/images/fulls/ND-5.jpg",
     "sourceFilename": "ND-5.jpg"
-  },
-  "2025__University-of-Notre-Dame__07__2025 Winter.png": {
-    "id": "ndwinter",
-    "fullHref": "/photography/assets/images/fulls/NDWinter.jpg",
-    "sourceFilename": "NDWinter.png"
   },
   "2025__Xiamen-University__01__2025.jpg": {
     "id": "xmu-1",
@@ -88,11 +73,6 @@
     "id": "gansu-1",
     "fullHref": "/photography/assets/images/fulls/Gansu-1.jpg",
     "sourceFilename": "Gansu-1.jpg"
-  },
-  "2024__Gongaree__01__2024.jpg": {
-    "id": "gongaree",
-    "fullHref": "/photography/assets/images/fulls/Gongaree.jpg",
-    "sourceFilename": "Gongaree.jpg"
   },
   "2024__Inner-Mongolia__01__2024.jpg": {
     "id": "innermongolia-2",
@@ -168,10 +148,5 @@
     "id": "tibet-1",
     "fullHref": "/photography/assets/images/fulls/Tibet-1.jpg",
     "sourceFilename": "Tibet-1.JPG"
-  },
-  "2021__Xiamen__01__2021.jpg": {
-    "id": "xiamen-1",
-    "fullHref": "/photography/assets/images/fulls/Xiamen-1.jpg",
-    "sourceFilename": "Xiamen-1.jpg"
   }
 }

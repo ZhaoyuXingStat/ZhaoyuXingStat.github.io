@@ -25,6 +25,7 @@ export async function buildPhotos({ root = process.cwd() } = {}) {
   await mkdir(sourceDirectory, { recursive: true });
   await mkdir(outputDirectory, { recursive: true });
   const legacy = await readJson(path.join(root, 'content', 'photos-legacy-links.json'), {});
+  const { alt = {} } = await readJson(path.join(root, 'content', 'photography.json'), {});
   const previousCache = await readJson(path.join(outputDirectory, '.cache.json'), {});
   const cache = {};
   const entries = [];
@@ -102,7 +103,7 @@ export async function buildPhotos({ root = process.cwd() } = {}) {
     }
     manifest.push({
       id, originalHref, title: entry.title, caption: entry.caption,
-      alt: `${entry.title}${entry.caption ? ` — ${entry.caption}` : ''}`,
+      alt: alt[id] ?? `${entry.title}${entry.caption ? ` — ${entry.caption}` : ''}`,
       date: entry.date, year: entry.year, sequence: entry.sequence,
       width, height,
       sources: {

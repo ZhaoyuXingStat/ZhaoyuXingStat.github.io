@@ -1,8 +1,17 @@
 {
   "featuredIds": [
-    "ndwinter",
+    "2026-university-of-notre-dame-01",
     "gansu-1",
     "la1",
-    "chicago-1"
-  ]
+    "2026-new-york-01"
+  ],
+  "alt": {
+    "2026-boston-01": "A green copper dome rises above red Gothic arches against a clear Boston sky.",
+    "2026-hawaii-01": "White flowers and palm fronds stand out against a deep blue sky in Hawaii.",
+    "2026-los-angeles-01": "Riders in blue hats parade through the rain on horses draped in red roses in Los Angeles.",
+    "2026-new-york-01": "Brooklyn Bridge and One World Trade Center illuminated against the night sky.",
+    "2026-philadelphia-01": "A green dome above a brownstone cathedral with Corinthian columns in Philadelphia.",
+    "2026-university-of-notre-dame-01": "Organ pipes beneath the vaulted blue and gold ceiling of the Basilica of the Sacred Heart at Notre Dame.",
+    "2025-michigan-01": "A road lined with orange autumn leaves reflected in a car’s side mirror in Michigan."
+  }
 }

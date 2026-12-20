@@ -53,7 +53,7 @@ try {
   for (const [index, expected] of content.photoEntries.entries()) {
     const photo = photos[index];
     for (const field of ['id', 'title', 'caption', 'date', 'year', 'sequence', 'originalHref']) assert.equal(photo[field], expected[field], `Photo manifest ${index + 1}: ${field} differs from current source ${expected.filename}`);
-    assert.equal(photo.alt, `${photo.title}${photo.caption ? ` — ${photo.caption}` : ''}`, `Incorrect alt text for ${photo.id}`);
+    assert.equal(photo.alt, expected.alt, `Incorrect alt text for ${photo.id}`);
     assert.ok(Number.isInteger(photo.width) && photo.width > 0 && Number.isInteger(photo.height) && photo.height > 0, `Invalid image dimensions for ${photo.id}`);
     const expectedSources = {
       webp: { small: `/generated/photos/${photo.id}-480.webp`, medium: `/generated/photos/${photo.id}-960.webp`, large: `/generated/photos/${photo.id}-1600.webp` },
